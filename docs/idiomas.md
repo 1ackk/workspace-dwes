@@ -49,7 +49,7 @@ registró.
 **Correos y Telegram:** se envían desde la cola, donde no hay petición ni middleware. `User`
 implementa `HasLocalePreference` (`preferredLocale()`), así que `Mail::to($user)` renderiza el correo
 en el idioma del destinatario sin más código. El aviso de Telegram se construye dentro de
-`App::withLocale($user->preferredLocale(), …)`.
+`$this->withLocale($user->preferredLocale(), …)` (trait `Localizable`, el mismo que usan los Mailables).
 
 ## Tests
 

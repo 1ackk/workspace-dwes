@@ -123,7 +123,7 @@ describe('translation files', function () {
         $message = '{1} :count día|[2,*] :count días';
 
         expect(trans_choice($message, 3))->toBe('3 días')
-            ->and(App::withLocale('en', fn () => trans_choice($message, 1)))->toBe('1 day');
+            ->and(trans_choice($message, 1, [], 'en'))->toBe('1 day');
     });
 });
 
@@ -244,8 +244,11 @@ describe('translated screens', function () {
     });
 
     test('the labels of the enums are translated', function () {
-        expect(IncidentStatus::InProgress->label())->toBe('En curso')
-            ->and(App::withLocale('en', fn () => IncidentStatus::InProgress->label()))->toBe('In progress');
+        expect(IncidentStatus::InProgress->label())->toBe('En curso');
+
+        App::setLocale('en');
+
+        expect(IncidentStatus::InProgress->label())->toBe('In progress');
     });
 
     test('a validation rule without its own message uses the Spanish file', function () {
