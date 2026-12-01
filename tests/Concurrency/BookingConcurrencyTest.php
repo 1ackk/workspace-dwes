@@ -227,11 +227,17 @@ function usesInnodb(): bool
 
 /**
  * Lee el contador de interbloqueos de InnoDB. Si está apagado falla: medir cero no valdría.
+ *
+ * MySQL indica si está activo en la columna `status` ('enabled'); MariaDB, en `enabled` (1/0).
  */
 function deadlockCount(): int
 {
+    $enabledColumn = DB::getDriverName() === 'mariadb'
+        ? "if(`enabled` = 1, 'enabled', 'disabled')"
+        : '`status`';
+
     $metric = DB::selectOne(
-        "select `status` as metric_status, `count` as metric_count from information_schema.innodb_metrics where `name` = 'lock_deadlocks'"
+        "select {$enabledColumn} as metric_status, `count` as metric_count from information_schema.innodb_metrics where `name` = 'lock_deadlocks'"
     );
 
     if ($metric === null || strcasecmp($metric->metric_status, 'enabled') !== 0) {
