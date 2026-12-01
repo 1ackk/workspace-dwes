@@ -180,9 +180,11 @@ El grupo solo deja entrar al contable; dentro, la policy decide. El administrado
 
 `update` cubre la gestión del espacio. Gestionar sus recursos lo decide `ResourcePolicy::create($space)`.
 
-Dónde se aplica: el listado `manager/spaces` usa `can:viewManagement` y la edición (`manager/spaces/{space}/edit` y
-su `PUT`) usa `can:update,space`, las dos como middleware en `routes/web.php`. El grupo de rutas solo deja entrar a
-responsables y administradores, así que recepción, que tiene `spaces.view-any`, recibe un 403 en el listado.
+Dónde se aplica: desde el sprint 6 la gestión es el componente Livewire `App\Livewire\ManageSpaces` en
+`manager/spaces`. La ruta usa `can:viewManagement` como middleware y el componente llama a `Gate::authorize()` con
+`create`, `update` y `delete` en cada acción (también al guardar, no solo al abrir el formulario). El grupo de rutas
+solo deja entrar a responsables y administradores, así que recepción, que tiene `spaces.view-any`, recibe un 403 en
+el listado.
 
 ## Qué decide la policy y qué decide el servicio
 
