@@ -57,8 +57,9 @@ test('7 scopes', function () {
     expect($scopes)->toBe(7);
 });
 
-test('2 Livewire classes, 0 CRUD', function () {
-    expect(array_map('basename', phpFilesIn('Livewire')))->toBe(['BookingCalendar.php', 'MyBookings.php']);
+test('3 Livewire classes, 1 of them a CRUD', function () {
+    expect(array_map('basename', phpFilesIn('Livewire')))->toBe(['BookingCalendar.php', 'ManageSpaces.php', 'MyBookings.php'])
+        ->and(array_map('basename', filesContaining('Livewire', 'public function delete(')))->toBe(['ManageSpaces.php']);
 });
 
 test('composer dev listens to the mail queue, where every mail and notice goes', function () {

@@ -9,9 +9,9 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\Manager\ResourceController;
-use App\Http\Controllers\Manager\SpaceController;
 use App\Http\Controllers\MyBookingController;
 use App\Livewire\BookingCalendar;
+use App\Livewire\ManageSpaces;
 use App\Livewire\MyBookings;
 use App\Models\Booking;
 use App\Models\Space;
@@ -95,15 +95,10 @@ Route::middleware('auth')->group(function () {
         ->group(function () {
             Route::resource('resources', ResourceController::class)->except(['show', 'destroy']);
 
-            // Espacios: SpacePolicy decide con el middleware can (viewManagement y update)
-            Route::get('spaces', [SpaceController::class, 'index'])
+            // Espacios (Livewire, CRUD): para entrar, SpacePolicy::viewManagement; crear, editar y
+            // borrar los autoriza el componente en cada acción (create, update y delete)
+            Route::livewire('spaces', ManageSpaces::class)
                 ->middleware('can:viewManagement,'.Space::class)
                 ->name('spaces.index');
-            Route::get('spaces/{space}/edit', [SpaceController::class, 'edit'])
-                ->middleware('can:update,space')
-                ->name('spaces.edit');
-            Route::put('spaces/{space}', [SpaceController::class, 'update'])
-                ->middleware('can:update,space')
-                ->name('spaces.update');
         });
 });

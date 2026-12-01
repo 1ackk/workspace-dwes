@@ -1,11 +1,12 @@
 # WorkSpace · Componentes Livewire
 
-**Contador del proyecto (mínimo M10):** 2 de 7 clases Livewire, 0 de 5 CRUD.
+**Contador del proyecto (mínimo M10):** 3 de 7 clases Livewire, 1 de 5 CRUD.
 
 | Clase | Tipo | Ruta | Sprint |
 |---|---|---|---|
 | `App\Livewire\BookingCalendar` | No CRUD (pantalla de reserva) | `GET calendar` (`calendar`) | 5 |
 | `App\Livewire\MyBookings` | No CRUD (listado de solo lectura) | `GET my-bookings` (`my-bookings.index`) | 6 |
+| `App\Livewire\ManageSpaces` | **CRUD** de espacios | `GET manager/spaces` (`manager.spaces.index`) | 6 |
 
 Formato: componentes **de clase** (`app/Livewire/*.php` con su vista en `resources/views/livewire/`),
 el más fácil de localizar y de probar con `Livewire::test()`. Livewire 4 los pinta dentro de
@@ -77,6 +78,46 @@ piezas desaparecen (el detalle y el pago simulado siguen en `MyBookingController
   filtro." con filtros.
 - **Rendimiento:** el listado es una propiedad calculada (`#[Computed]`) que carga `resources` de una
   vez (sin N+1; lo comprueba un test con `Model::preventLazyLoading()`).
+
+## ManageSpaces (CRUD de espacios)
+
+Listar, crear, editar y borrar espacios en una sola pantalla, sin recargar. Sustituye a
+`Manager\SpaceController`, `UpdateSpaceRequest` y las vistas `manager/spaces/*`, que desaparecen.
+
+- **Acceso:** `Route::livewire('spaces', …)` dentro del grupo `manager` (responsable o administrador) con
+  `can:viewManagement,Space`. Recepción, usuario y contable reciben 403; un visitante va al login.
+- **Listado:** los espacios que el usuario puede gestionar (`User::manageableSpaces()`: el administrador,
+  todos; el responsable, los suyos), con horario, responsable y número de recursos. Carga `manager` y
+  `withCount('resources')` de una vez (sin N+1).
+
+| Acción | Quién (SpacePolicy) | Qué comprueba además |
+|---|---|---|
+| `create()` (abrir el alta) y `save()` sin `editingId` | `create`: solo el administrador | Toda la validación, incluidos horario y responsable |
+| `edit($id)` y `save()` con `editingId` | `update`: el administrador, cualquiera; el responsable, los suyos | Se busca el espacio entre los gestionables (404 si no está) |
+| `delete($id)` | `delete`: solo el administrador | Que no tenga recursos (si los tiene, mensaje y no se borra) |
+
+- **Autorización en cada acción**, no solo en la ruta ni al abrir el formulario: `save()` vuelve a
+  cargar el espacio y vuelve a llamar a `Gate::authorize()`. Si al responsable le quitan el espacio
+  entre abrir y guardar, recibe un 404 y no se cambia nada.
+- **`#[Locked]`** en `editingId` y `showForm`: el navegador no puede apuntar el formulario a otro espacio.
+- **Validación** con mensajes en español (las reglas de la antigua `UpdateSpaceRequest`, más las del
+  alta):
+  - nombre obligatorio, máximo 255 y único (ignorando el propio espacio al editar);
+  - descripción opcional, máximo 2000; ubicación obligatoria, máximo 255;
+  - antelación de cancelación: entero entre 0 y 65535 horas;
+  - **solo al crear:** apertura y cierre en punto o y media (las reservas van en bloques de 30
+    minutos), el cierre posterior a la apertura, y un responsable que tenga el rol de responsable de
+    espacio.
+  Cada campo se valida al salir de él (`wire:model.blur` + `updated()` con `validateOnly`), y todo otra
+  vez al guardar.
+- **Lo que no se edita:** el horario y el responsable solo se eligen al crear. Cambiar el horario
+  podría dejar fuera de horario reservas que ya existen (la misma decisión que en el sprint 3).
+- **Borrar:** pide confirmación (`wire:confirm`). La base de datos no deja borrar un espacio con
+  recursos (`restrictOnDelete`), así que el componente lo comprueba antes y da un mensaje ("tiene 2
+  recursos. Bórralos o muévelos antes.") en vez de un error 500.
+- **Estados de carga y mensajes:** el botón de guardar se desactiva y dice "Guardando…" mientras dura
+  la petición (`wire:loading` con `wire:target="save"`). Los avisos van con `role="status"` y los
+  problemas con `role="alert"`.
 
 ## Reparto entre componente y servicios
 
