@@ -24,7 +24,9 @@ use Illuminate\Support\Carbon;
  * @property BookingStatus $status
  * @property Carbon|null $expires_at
  * @property Carbon|null $cancelled_at
- * @property Carbon|null $reminder_sent_at Cuándo se envió el recordatorio de reserva próxima.
+ * @property Carbon|null $reminder_sent_at Cuándo se intentó por última vez el recordatorio de reserva próxima.
+ * @property Carbon|null $reminder_delivered_at Cuándo se entregó de verdad ese recordatorio (nulo si falló o no se ha intentado).
+ * @property int $reminder_attempts Cuántas veces se ha intentado enviar el recordatorio.
  * @property string $total
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -47,6 +49,8 @@ class Booking extends Model
             'expires_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'reminder_sent_at' => 'datetime',
+            'reminder_delivered_at' => 'datetime',
+            'reminder_attempts' => 'integer',
             'total' => 'decimal:2',
         ];
     }

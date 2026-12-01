@@ -33,9 +33,15 @@ Por qué cada uno va o no a la cola:
 - **Recordatorio (síncrono).** Solo tiene sentido antes de que empiece la reserva: en cola, con el
   worker parado, llegaría tarde. En síncrono sale en la misma ejecución que lo marca
   (`bookings.reminder_sent_at`), y el comando dice en su salida cuántos ha enviado. La marca se pone
-  antes de enviar, para que nunca se repita; si el envío falla se registra y no se reintenta.
+  antes de enviar, para que dos ejecuciones no lo repitan. Si el transporte falla, el error se
+  registra y la reserva queda sin entregar (`reminder_delivered_at` nulo), así que se **reenvía de
+  forma controlada** en una ejecución posterior (ver "Recordatorios" más abajo).
 
-Con los dos comandos de recordatorio el proyecto tiene 6 de los 7 comandos de M6; falta uno más.
+Con los dos comandos de recordatorio e `invoices:generate` (facturación, ver
+[facturacion.md](facturacion.md)) el proyecto tiene **7 de los 7 comandos de M6**, y 3 de ellos se
+lanzan también desde la aplicación: `bookings:release-unpaid` y `bookings:complete-past` desde el panel
+de mantenimiento e `invoices:generate` desde el panel de contabilidad. El inventario completo está en
+[comandos.md](comandos.md).
 
 ## El flujo de una reserva confirmada
 
@@ -116,6 +122,31 @@ registra con `report()` y no impide avisar a las demás. Con `--dry-run` solo se
 - `--hours` es un entero de 1 a 168; fuera de rango, error y código 1.
 - El job envía solo si la reserva sigue confirmada y su titular existe. El correo dice cuántas horas
   faltan (redondeando hacia arriba: a 30 minutos dice "1 hora") y lleva el resumen común.
+
+**Estado de entrega y reenvío controlado.** Cada reserva guarda tres datos del recordatorio:
+
+| Columna | Qué significa |
+|---|---|
+| `reminder_sent_at` | Cuándo se intentó por última vez (se pone antes de enviar) |
+| `reminder_delivered_at` | Cuándo salió de verdad el correo; nulo si el transporte falló |
+| `reminder_attempts` | Cuántas veces se ha intentado |
+
+El job pone `reminder_delivered_at` justo después de `Mail::send()`. Si el envío lanza una excepción,
+esa marca se queda nula. La regla de candidatas de `remindUpcoming` incluye entonces, además de las
+nunca intentadas, las que cumplen **todo** esto:
+
+- `reminder_delivered_at` nulo (no se entregó).
+- Menos de `ReminderService::MAX_REMINDER_ATTEMPTS` intentos (3: el primero y dos reenvíos).
+- El último intento fue hace más de `ReminderService::RETRY_AFTER_MINUTES` (30 minutos). Como el
+  comando se programa cada hora, el reenvío sale en la ejecución siguiente.
+- La reserva **no ha empezado** (la misma condición de la ventana): solo se reenvía mientras el
+  recordatorio sigue vigente.
+
+El UPDATE que marca repite esa regla y suma un intento (`reminder_attempts + 1`), así que dos
+ejecuciones simultáneas siguen sin enviar el mismo reenvío dos veces. `--dry-run` cuenta también los
+reenvíos pendientes. La migración que añade las dos columnas da por entregados los recordatorios
+anteriores a ella, para no reenviarlos todos de golpe. Un titular borrado lógicamente no recibe nada
+(no hay a quién enviar), y su reserva deja de intentarse al llegar al máximo.
 
 **`InvoiceOverdue` (en cola `mail`), `invoices:send-overdue-reminders [--every-days=7] [--as-of=AAAA-MM-DD] [--dry-run]`.**
 

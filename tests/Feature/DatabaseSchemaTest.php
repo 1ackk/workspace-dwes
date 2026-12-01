@@ -32,6 +32,17 @@ it('has the reminder marks of the sprint 5 migrations, nullable', function () {
         ->and(Booking::factory()->create()->reminder_sent_at)->toBeNull();
 });
 
+it('has the reminder delivery status: delivered mark nullable and attempts starting at 0', function () {
+    expect(Schema::hasColumns('bookings', ['reminder_delivered_at', 'reminder_attempts']))->toBeTrue();
+
+    $nullable = fn (string $column) => collect(Schema::getColumns('bookings'))->firstWhere('name', $column)['nullable'];
+    $booking = Booking::factory()->create()->fresh();
+
+    expect($nullable('reminder_delivered_at'))->toBeTrue()
+        ->and($booking->reminder_delivered_at)->toBeNull()
+        ->and($booking->reminder_attempts)->toBe(0);
+});
+
 it('stores slot and final price in the booking-resource pivot', function () {
     $room = Resource::factory()->meetingRoom()->create();
     $projector = Resource::factory()->projector()->for($room->space)->create();

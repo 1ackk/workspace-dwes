@@ -149,6 +149,11 @@ en PowerShell y con la conexión `mysql`:
 $env:DB_CONNECTION='mysql'; $env:DB_HOST='127.0.0.1'; $env:DB_PORT='3306'; $env:DB_DATABASE='workspace_test'; $env:DB_USERNAME='root'; $env:DB_PASSWORD=''; php artisan test --group=concurrency; Remove-Item Env:DB_*
 ```
 
+**Última ejecución en un motor real:** 01/12/2026, MySQL 8.4.13 (InnoDB) con una base `workspace_test`
+desechable y `lock_deadlocks` activado: **8 de 8 pruebas pasan** (180 aserciones), en dos ejecuciones
+seguidas. Son las 8 que la suite normal omite con SQLite. No se ha ejecutado en MariaDB ni en
+PostgreSQL. Antes de la defensa conviene repetirla en el equipo propio con el comando de arriba.
+
 Cómo consigue la simultaneidad, sin `pcntl`: cada hijo (`tests/Concurrency/booking_worker.php`)
 arranca Laravel y avisa `READY` por stdout. Cuando todos están listos, el padre les envía por stdin
 una hora de salida común, 300 ms después. La prueba falla si algún hijo llega tarde.

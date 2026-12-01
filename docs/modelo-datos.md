@@ -80,7 +80,9 @@ erDiagram
         string status "pending_payment, confirmed, cancelled, expired, completed"
         timestamp expires_at "caducidad de la retencion"
         timestamp cancelled_at
-        timestamp reminder_sent_at "nulable, recordatorio enviado"
+        timestamp reminder_sent_at "nulable, ultimo intento de recordatorio"
+        timestamp reminder_delivered_at "nulable, recordatorio entregado"
+        tinyint reminder_attempts "intentos de recordatorio"
         decimal total
         timestamp deleted_at "SoftDeletes"
     }
@@ -206,6 +208,10 @@ Todas se recorren en los tests (`DatabaseSchemaTest` y `RelationshipsTest`).
   `bookings.reminder_sent_at` y `invoices.last_reminded_at`, `timestamp` nulos. Los comandos de
   recordatorio las ponen con un UPDATE condicional para no avisar dos veces (ver
   [eventos.md](eventos.md)). La marca de la factura no toca su estado, su importe ni `updated_at`.
+- **Entrega del recordatorio** (mejora posterior al sprint 5, en otra migración nueva):
+  `bookings.reminder_delivered_at` (`timestamp` nulo) y `bookings.reminder_attempts` (entero, 0 por
+  defecto). Permiten saber si el recordatorio llegó a salir y reenviarlo, con un máximo de intentos,
+  si el transporte falló (ver [eventos.md](eventos.md)).
 
 ## Disponibilidad (cómo la aplica el servicio de reservas)
 

@@ -10,6 +10,7 @@ use App\Models\Invoice;
 use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
@@ -25,14 +26,29 @@ use Throwable;
 class ReminderService
 {
     /**
-     * Marca y recuerda las reservas confirmadas cuya primera franja empieza en (ahora, ahora + horas].
-     * Devuelve cuántas se han marcado.
+     * Intentos como máximo por reserva: el primero y dos reenvíos.
+     */
+    public const int MAX_REMINDER_ATTEMPTS = 3;
+
+    /**
+     * Minutos que deben pasar desde un intento fallido antes de reenviarlo. El comando se programa
+     * cada hora, así que en la práctica el reenvío sale en la ejecución siguiente.
+     */
+    public const int RETRY_AFTER_MINUTES = 30;
+
+    /**
+     * Marca y recuerda las reservas confirmadas cuya primera franja empieza en (ahora, ahora + horas]
+     * y que aún no tienen el recordatorio entregado: las nuevas y, de forma controlada, las que
+     * fallaron (ver upcomingAt). Devuelve cuántas se han marcado.
      */
     public function remindUpcoming(CarbonInterface $now, int $hours): int
     {
         return $this->markEach(
             fn () => $this->upcomingAt($now, $hours),
-            fn (Builder $booking) => $booking->update(['reminder_sent_at' => $now]),
+            fn (Builder $booking) => $booking->update([
+                'reminder_sent_at' => $now,
+                'reminder_attempts' => DB::raw('reminder_attempts + 1'),
+            ]),
             fn (int $id) => new BookingStartingSoon(Booking::query()->findOrFail($id)),
         );
     }
@@ -62,18 +78,30 @@ class ReminderService
     }
 
     /**
-     * Confirmadas, sin recordar, con alguna franja en la ventana y ninguna ya empezada: es decir,
-     * su primera franja empieza en (ahora, ahora + horas]. SoftDeletes deja fuera las borradas.
+     * Confirmadas, con alguna franja en la ventana y ninguna ya empezada (su primera franja empieza
+     * en (ahora, ahora + horas]) y con el recordatorio pendiente de entregar:
+     *
+     * - nunca intentado (reminder_sent_at nulo), o
+     * - intentado y fallido (reminder_delivered_at nulo), hace más de RETRY_AFTER_MINUTES y con
+     *   menos de MAX_REMINDER_ATTEMPTS intentos. Es el reenvío controlado.
+     *
+     * Como la regla exige que la reserva no haya empezado, solo se reenvía mientras el recordatorio
+     * sigue vigente. SoftDeletes deja fuera las borradas.
      *
      * @return Builder<Booking>
      */
     private function upcomingAt(CarbonInterface $now, int $hours): Builder
     {
         $until = $now->copy()->addHours($hours);
+        $retryBefore = $now->copy()->subMinutes(self::RETRY_AFTER_MINUTES);
 
         return Booking::query()
             ->where('bookings.status', BookingStatus::Confirmed)
-            ->whereNull('bookings.reminder_sent_at')
+            ->whereNull('bookings.reminder_delivered_at')
+            ->where('bookings.reminder_attempts', '<', self::MAX_REMINDER_ATTEMPTS)
+            ->where(fn (Builder $query) => $query
+                ->whereNull('bookings.reminder_sent_at')
+                ->orWhere('bookings.reminder_sent_at', '<', $retryBefore))
             ->whereHas('slots', fn (Builder $slots) => $slots->where('start_at', '>', $now)->where('start_at', '<=', $until))
             ->whereDoesntHave('slots', fn (Builder $slots) => $slots->where('start_at', '<=', $now));
     }

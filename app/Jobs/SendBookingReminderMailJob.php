@@ -19,6 +19,10 @@ use Throwable;
  * Implementa ShouldQueue para que dispatchSync lo pase por la conexión "sync", que respeta
  * afterCommit() y llama a failed(). En síncrono no hay reintentos: $tries y $backoff se mantienen
  * por coherencia con los otros jobs.
+ *
+ * Si el correo sale, marca la reserva con reminder_delivered_at. Si el transporte falla, la marca
+ * queda nula y ReminderService lo reenvía en una ejecución posterior, con un máximo de intentos y
+ * solo mientras la reserva no haya empezado.
  */
 class SendBookingReminderMailJob implements ShouldQueue
 {
@@ -48,6 +52,9 @@ class SendBookingReminderMailJob implements ShouldQueue
         $this->booking->load(['slots', 'resources.space']);
 
         Mail::to($this->booking->user)->send(new BookingReminderMail($this->booking));
+
+        // toBase(): solo cambia esta marca, sin tocar updated_at.
+        Booking::query()->whereKey($this->booking->id)->toBase()->update(['reminder_delivered_at' => now()]);
     }
 
     public function failed(?Throwable $exception): void
