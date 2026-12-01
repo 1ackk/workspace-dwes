@@ -139,10 +139,14 @@ describe('create', function () {
     });
 
     test('rejects invalid data with messages in Spanish and creates nothing', function (array $data, string $field, string $message) {
-        newSpaceForm($this, $data)
+        $component = newSpaceForm($this, $data)
             ->call('save')
-            ->assertHasErrors([$field => $message])
+            ->assertHasErrors($field)
             ->assertSet('showForm', true);
+
+        // Se compara el texto aparte: assertHasErrors() toma lo que va tras ":" por parámetros de una
+        // regla y algunos mensajes llevan horas ("08:00").
+        expect($component->errors()->first($field))->toBe($message);
 
         expect(Space::count())->toBe(2);
     })->with([
