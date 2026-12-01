@@ -1,10 +1,11 @@
 # WorkSpace · Componentes Livewire
 
-**Contador del proyecto (mínimo M10):** 1 de 7 clases Livewire, 0 de 5 CRUD.
+**Contador del proyecto (mínimo M10):** 2 de 7 clases Livewire, 0 de 5 CRUD.
 
 | Clase | Tipo | Ruta | Sprint |
 |---|---|---|---|
 | `App\Livewire\BookingCalendar` | No CRUD (pantalla de reserva) | `GET calendar` (`calendar`) | 5 |
+| `App\Livewire\MyBookings` | No CRUD (listado de solo lectura) | `GET my-bookings` (`my-bookings.index`) | 6 |
 
 Formato: componentes **de clase** (`app/Livewire/*.php` con su vista en `resources/views/livewire/`),
 el más fácil de localizar y de probar con `Livewire::test()`. Livewire 4 los pinta dentro de
@@ -44,6 +45,38 @@ de 30 minutos, elegir un tramo, ver el precio, **reservar** (reserva pendiente c
   horas no se podría descartar) y enviaría el correo "Reserva cancelada" de algo que nunca se pagó.
 - **Caducidad en pantalla:** mientras hay una retención, `wire:poll.15s="checkHold"` comprueba cada 15
   segundos si ha caducado y, si es así, lo avisa y vuelve a la rejilla.
+
+## MyBookings
+
+"Mis reservas": el listado de las reservas del usuario con sesión. Hasta el sprint 5 era
+`MyBookingController::index` con `FilterMyBookingsRequest`; en el sprint 6 pasa a Livewire y esas dos
+piezas desaparecen (el detalle y el pago simulado siguen en `MyBookingController`).
+
+- **Acceso:** `Route::livewire('my-bookings', …)` en la zona privada (`auth`). Cualquier usuario con
+  sesión ve **solo sus** reservas: la consulta parte siempre de `auth()->user()->bookings()`, así que
+  no hay id que manipular. Un visitante va al login. El nombre de la ruta no cambia
+  (`my-bookings.index`), así que los enlaces del menú y del detalle siguen igual.
+- **Filtros en vivo:** desde, hasta (los dos incluidos) y estado, con `wire:model.live`. No hay botón
+  "Filtrar": el listado se recalcula al cambiar un filtro y vuelve a la página 1. "Quitar filtros"
+  (`clearFilters()`) solo aparece si hay alguno puesto.
+- **Filtros en la URL:** `#[Url]` en `from`, `to` y `status`. Un enlace con `?from=2026-12-05` abre
+  la página ya filtrada, y el botón "atrás" del navegador funciona.
+- **Paginación:** `WithPagination`, 10 por página (`MyBookings::PER_PAGE`), sin recargar la página.
+- **Validación y errores:** las reglas de antes (`from` y `to` fechas `Y-m-d` reales; `to` no anterior a
+  `from`) más `status`, que tiene que ser un estado de `BookingStatus`. Los mensajes, en español, salen
+  debajo de su campo (`x-form.date` y `x-form.select` ya pintan `@error`). Un filtro no válido **no se
+  aplica** y el listado sigue con los demás: no hay excepción ni error 500, tampoco si el filtro malo
+  llega en la URL. Si "desde" no es una fecha válida, "hasta" no se compara con él (daría un error
+  engañoso). Se valida con `validateFilters()`, que deja los errores en la bolsa de errores sin lanzar
+  la excepción, porque un filtro no es un formulario que se envía.
+- **Estados de carga:** mientras Livewire pide el listado nuevo aparece "Cargando…"
+  (`wire:loading.delay`, con `role="status"` para los lectores de pantalla) y el listado anterior se
+  atenúa (`wire:loading.class.delay="opacity-50"`). El `.delay` evita el parpadeo cuando la respuesta
+  es rápida.
+- **Listado vacío:** "No hay reservas que mostrar." sin filtros y "No hay reservas que cumplan el
+  filtro." con filtros.
+- **Rendimiento:** el listado es una propiedad calculada (`#[Computed]`) que carga `resources` de una
+  vez (sin N+1; lo comprueba un test con `Model::preventLazyLoading()`).
 
 ## Reparto entre componente y servicios
 

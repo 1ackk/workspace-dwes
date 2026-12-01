@@ -12,6 +12,7 @@ use App\Http\Controllers\Manager\ResourceController;
 use App\Http\Controllers\Manager\SpaceController;
 use App\Http\Controllers\MyBookingController;
 use App\Livewire\BookingCalendar;
+use App\Livewire\MyBookings;
 use App\Models\Booking;
 use App\Models\Space;
 use Illuminate\Support\Facades\Route;
@@ -34,8 +35,8 @@ Route::post('logout', [LoginController::class, 'destroy'])->middleware('auth')->
 Route::middleware('auth')->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
 
-    // Reservas del usuario con sesión (solo lectura)
-    Route::get('my-bookings', [MyBookingController::class, 'index'])->name('my-bookings.index');
+    // Reservas del usuario con sesión (solo lectura). El listado es Livewire (filtros en vivo)
+    Route::livewire('my-bookings', MyBookings::class)->name('my-bookings.index');
     Route::get('my-bookings/{booking}', [MyBookingController::class, 'show'])->name('my-bookings.show');
 
     // Mi cuenta → Notificaciones (A2): siempre sobre el usuario autenticado, sin id en la ruta

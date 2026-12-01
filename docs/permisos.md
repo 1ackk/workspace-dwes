@@ -99,8 +99,8 @@ Así se resuelve hoy su visibilidad:
   (`resources/views/my-bookings/show.blade.php:27-35`). Cada responsable con al menos un recurso en la reserva ve lo
   mismo: la fecha, el estado, el total de la reserva y, de **todas** las líneas, el recurso, el espacio, el inicio, el
   fin y el `precio_final`, también las de espacios que no gestiona. La vista no muestra quién hizo la reserva.
-- **Qué no ve.** No tiene listado de las reservas de sus recursos: "Mis reservas" (`MyBookingController::index`) parte de
-  `$request->user()->bookings()` y solo enseña las propias, aunque el rol tiene `bookings.view-any`. Al detalle llega
+- **Qué no ve.** No tiene listado de las reservas de sus recursos: "Mis reservas" (componente Livewire
+  `App\Livewire\MyBookings`, sprint 6) parte de `auth()->user()->bookings()` y solo enseña las propias, aunque el rol tiene `bookings.view-any`. Al detalle llega
   solo con la URL. Tampoco ve la factura de la reserva: `InvoicePolicy::view` no incluye al responsable.
 
 **Consultar no implica modificar.** Cada habilidad se decide por separado, y `view` solo da paso a la pantalla de

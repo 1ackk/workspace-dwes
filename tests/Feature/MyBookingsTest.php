@@ -1,12 +1,15 @@
 <?php
 
+use App\Enums\BookingStatus;
 use App\Enums\RoleName;
+use App\Livewire\MyBookings;
 use App\Models\Booking;
 use App\Models\Resource;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Livewire\Livewire;
 use Spatie\Permission\PermissionRegistrar;
 
 beforeEach(function () {
@@ -29,12 +32,15 @@ function bookingOf(User $owner, string $resourceName = 'Sala Azul'): Booking
         ->create();
 }
 
+/**
+ * Fechas de las reservas que muestra el componente con esos filtros, en el orden del listado.
+ */
 function filteredDates($test, array $filter): array
 {
-    return $test->actingAs($test->user)
-        ->get(route('my-bookings.index', $filter))
-        ->assertOk()
-        ->viewData('bookings')
+    return Livewire::actingAs($test->user)
+        ->test(MyBookings::class, [])
+        ->set($filter)
+        ->get('bookings')
         ->getCollection()
         ->map(fn (Booking $booking) => $booking->date->toDateString())
         ->all();
@@ -62,7 +68,11 @@ test('the list is paginated', function () {
     $this->actingAs($user)
         ->get(route('my-bookings.index'))
         ->assertOk()
-        ->assertViewHas('bookings', fn ($bookings) => $bookings->count() === 10 && $bookings->total() === 11);
+        ->assertSeeLivewire(MyBookings::class);
+
+    $bookings = Livewire::actingAs($user)->test(MyBookings::class)->get('bookings');
+
+    expect($bookings->count())->toBe(10)->and($bookings->total())->toBe(11);
 });
 
 test('the list and the detail load their relations eagerly', function () {
@@ -72,7 +82,7 @@ test('the list and the detail load their relations eagerly', function () {
 
     Model::preventLazyLoading();
 
-    $this->actingAs($user)->get(route('my-bookings.index'))->assertOk();
+    Livewire::actingAs($user)->test(MyBookings::class)->assertSee('Sala Verde');
     $this->actingAs($user)->get(route('my-bookings.show', $booking))->assertOk();
 });
 
@@ -83,7 +93,7 @@ test('shows the empty state', function () {
         ->assertSee(__('No hay reservas que mostrar.'));
 });
 
-describe('date filter', function () {
+describe('filters', function () {
     beforeEach(function () {
         $this->user = userWithRole(RoleName::Member);
 
@@ -92,11 +102,13 @@ describe('date filter', function () {
         }
     });
 
-    test('shows the date fields in the list', function () {
+    test('shows the date and status fields, bound to the component', function () {
         $this->actingAs($this->user)
             ->get(route('my-bookings.index'))
-            ->assertSee('name="from"', false)
-            ->assertSee('name="to"', false)
+            ->assertOk()
+            ->assertSee('wire:model.live="from"', false)
+            ->assertSee('wire:model.live="to"', false)
+            ->assertSee('wire:model.live="status"', false)
             ->assertSee('type="date"', false);
     });
 
@@ -112,18 +124,43 @@ describe('date filter', function () {
         expect(filteredDates($this, ['from' => '2026-12-05', 'to' => '2026-12-15']))->toBe(['2026-12-10']);
     });
 
-    test('keeps the chosen dates in the form', function () {
-        $this->actingAs($this->user)
-            ->get(route('my-bookings.index', ['from' => '2026-12-05']))
-            ->assertSee('value="2026-12-05"', false);
+    test('filters by status', function () {
+        Booking::factory()->cancelled()->for($this->user, 'user')->create(['date' => '2026-12-15']);
+
+        expect(filteredDates($this, ['status' => BookingStatus::Cancelled->value]))->toBe(['2026-12-15']);
     });
 
-    test('keeps the filter in the pagination links', function () {
+    test('reads the filters from the URL, so a link with ?from= still works', function () {
+        Livewire::withQueryParams(['from' => '2026-12-05'])
+            ->actingAs($this->user)
+            ->test(MyBookings::class)
+            ->assertSet('from', '2026-12-05')
+            ->assertSee('10/12/2026')
+            ->assertDontSee('01/12/2026');
+    });
+
+    test('a filter goes back to page 1', function () {
         Booking::factory()->count(11)->for($this->user, 'user')->create(['date' => '2026-12-25']);
 
-        $this->actingAs($this->user)
-            ->get(route('my-bookings.index', ['from' => '2026-12-20']))
-            ->assertSee('from=2026-12-20&amp;page=2', false);
+        Livewire::actingAs($this->user)
+            ->test(MyBookings::class)
+            ->call('nextPage')
+            ->assertSet('paginators.page', 2)
+            ->set('from', '2026-12-20')
+            ->assertSet('paginators.page', 1);
+    });
+
+    test('clears the filters', function () {
+        Livewire::actingAs($this->user)
+            ->test(MyBookings::class)
+            ->set('from', '2026-12-20')
+            ->set('to', '2026-12-01')
+            ->assertHasErrors('to')
+            ->call('clearFilters')
+            ->assertSet('from', '')
+            ->assertSet('to', '')
+            ->assertHasNoErrors()
+            ->assertSee('01/12/2026');
     });
 
     test('never includes bookings of other users', function () {
@@ -132,19 +169,73 @@ describe('date filter', function () {
         expect(filteredDates($this, ['from' => '2026-12-10', 'to' => '2026-12-10']))->toBe(['2026-12-10']);
     });
 
-    test('rejects a range that ends before it starts and shows the error', function () {
+    test('says when no booking matches the filter', function () {
+        Livewire::actingAs($this->user)
+            ->test(MyBookings::class)
+            ->set('from', '2027-01-01')
+            ->assertSee(__('No hay reservas que cumplan el filtro.'));
+    });
+
+    test('rejects a range that ends before it starts, shows the error and ignores that filter', function () {
+        $component = Livewire::actingAs($this->user)
+            ->test(MyBookings::class)
+            ->set('from', '2026-12-10')
+            ->set('to', '2026-12-01')
+            ->assertHasErrors(['to' => __('La fecha final no puede ser anterior a la inicial.')])
+            ->assertSee(__('La fecha final no puede ser anterior a la inicial.'));
+
+        // "hasta" no se aplica; "desde" sí.
+        expect($component->get('bookings')->getCollection()->map(fn (Booking $b) => $b->date->toDateString())->all())
+            ->toBe(['2026-12-20', '2026-12-10']);
+    });
+
+    test('fixing the start date clears the error of the end date', function () {
+        Livewire::actingAs($this->user)
+            ->test(MyBookings::class)
+            ->set('from', '2026-12-10')
+            ->set('to', '2026-12-01')
+            ->assertHasErrors('to')
+            ->set('from', '2026-11-01')
+            ->assertHasNoErrors();
+    });
+
+    test('rejects an invalid date without breaking the list', function (string $date) {
+        Livewire::actingAs($this->user)
+            ->test(MyBookings::class)
+            ->set('from', $date)
+            ->assertHasErrors(['from' => __('La fecha inicial no es válida.')])
+            ->assertSee('01/12/2026');
+    })->with(['ayer', '2026-02-31', '10/12/2026']);
+
+    test('a start date that is not valid does not give a misleading range error', function () {
+        Livewire::actingAs($this->user)
+            ->test(MyBookings::class)
+            ->set('from', 'ayer')
+            ->set('to', '2026-12-01')
+            ->assertHasErrors('from')
+            ->assertHasNoErrors('to');
+    });
+
+    test('rejects an unknown status', function () {
+        Livewire::actingAs($this->user)
+            ->test(MyBookings::class)
+            ->set('status', 'regalada')
+            ->assertHasErrors(['status' => __('El estado no es válido.')])
+            ->assertSee('01/12/2026');
+    });
+
+    test('an invalid filter in the URL shows its error instead of a 500', function () {
         $this->actingAs($this->user)
-            ->followingRedirects()
             ->get(route('my-bookings.index', ['from' => '2026-12-20', 'to' => '2026-12-01']))
             ->assertOk()
             ->assertSee(__('La fecha final no puede ser anterior a la inicial.'));
     });
 
-    test('rejects an invalid date and goes back to the clean list', function () {
-        $this->actingAs($this->user)
-            ->get(route('my-bookings.index', ['from' => 'ayer']))
-            ->assertRedirect(route('my-bookings.index'))
-            ->assertSessionHasErrors(['from' => __('La fecha inicial no es válida.')]);
+    test('shows a loading state while the list is refreshed', function () {
+        Livewire::actingAs($this->user)
+            ->test(MyBookings::class)
+            ->assertSeeHtml('wire:loading.delay')
+            ->assertSee(__('Cargando…'));
     });
 });
 
