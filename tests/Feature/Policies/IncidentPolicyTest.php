@@ -70,11 +70,11 @@ test('applies each role to authored, managed and unrelated incidents', function 
     'update responsable' => ['update', RoleName::SpaceManager, false, true, false],
     'update contable' => ['update', RoleName::Accountant, false, false, false],
     'update administrador' => ['update', RoleName::Admin, true, true, true],
-    'delete usuario' => ['delete', RoleName::Member, false, false, false],
-    'delete recepción' => ['delete', RoleName::Reception, false, false, false],
-    'delete responsable' => ['delete', RoleName::SpaceManager, false, false, false],
+    'delete usuario' => ['delete', RoleName::Member, true, false, false],
+    'delete recepción' => ['delete', RoleName::Reception, true, false, false],
+    'delete responsable' => ['delete', RoleName::SpaceManager, true, false, false],
     'delete contable' => ['delete', RoleName::Accountant, false, false, false],
-    'delete administrador' => ['delete', RoleName::Admin, false, false, false],
+    'delete administrador' => ['delete', RoleName::Admin, true, true, true],
 ]);
 
 test('reception responds to its own incident but not to one by another user or on a foreign resource', function () {

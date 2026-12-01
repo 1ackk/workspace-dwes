@@ -1,12 +1,13 @@
 # WorkSpace · Componentes Livewire
 
-**Contador del proyecto (mínimo M10):** 3 de 7 clases Livewire, 1 de 5 CRUD.
+**Contador del proyecto (mínimo M10):** 4 de 7 clases Livewire, 2 de 5 CRUD.
 
 | Clase | Tipo | Ruta | Sprint |
 |---|---|---|---|
 | `App\Livewire\BookingCalendar` | No CRUD (pantalla de reserva) | `GET calendar` (`calendar`) | 5 |
 | `App\Livewire\MyBookings` | No CRUD (listado de solo lectura) | `GET my-bookings` (`my-bookings.index`) | 6 |
 | `App\Livewire\ManageSpaces` | **CRUD** de espacios | `GET manager/spaces` (`manager.spaces.index`) | 6 |
+| `App\Livewire\ManageIncidents` | **CRUD** de incidencias | `GET incidents` (`incidents.index`) | 6 |
 
 Formato: componentes **de clase** (`app/Livewire/*.php` con su vista en `resources/views/livewire/`),
 el más fácil de localizar y de probar con `Livewire::test()`. Livewire 4 los pinta dentro de
@@ -118,6 +119,34 @@ Listar, crear, editar y borrar espacios en una sola pantalla, sin recargar. Sust
 - **Estados de carga y mensajes:** el botón de guardar se desactiva y dice "Guardando…" mientras dura
   la petición (`wire:loading` con `wire:target="save"`). Los avisos van con `role="status"` y los
   problemas con `role="alert"`.
+
+## ManageIncidents (CRUD de incidencias)
+
+Listar, abrir, gestionar y borrar incidencias en una pantalla. El detalle sigue siendo
+`IncidentController::show` (`incidents/{incident}`), enlazado desde el título.
+
+- **Acceso:** `Route::livewire('incidents', …)` con `can:create,Incident`: usuario, recepción, responsable y
+  administrador. El contable recibe 403. Enlace "Incidencias" en el menú para quien puede entrar.
+- **Listado:** las mismas reglas que `IncidentPolicy::view`, escritas como consulta (`visibleIncidents()`):
+  administrador y recepción, todas; responsable, las suyas y las de los recursos de sus espacios; el resto,
+  solo las suyas. Filtro por estado en la URL (`#[Url]`), 10 por página, sin N+1
+  (`with(['resource.space', 'user'])`).
+
+| Acción | Quién (IncidentPolicy) | Qué comprueba además |
+|---|---|---|
+| `create()` y `save()` sin `editingId` | `create`: todos menos el contable | Recurso activo, título (5-255) y descripción (10-5000). El autor es el usuario con sesión y el estado, "Abierta": no llegan del navegador |
+| `edit($id)` y `save()` con `editingId` | `update`: administrador, todas; responsable, las de sus recursos | Título, descripción y estado. El cambio de estado tiene que ser válido (`IncidentStatus::canMoveTo()`) |
+| `delete($id)` | `delete`: administrador, todas; autor, las suyas | El autor solo mientras está **abierta** ("Retirar"); el administrador, siempre ("Borrar") |
+
+- **Estados:** Abierta → En curso, Resuelta o Cerrada; En curso → Abierta, Resuelta o Cerrada; Resuelta →
+  En curso o Cerrada; Cerrada es final. El formulario solo ofrece el estado actual y los siguientes, y
+  `save()` lo vuelve a comprobar (el navegador puede mandar cualquier valor). `resolved_at` se pone al
+  pasar a Resuelta, se mantiene al cerrar y se quita si vuelve a En curso o Abierta.
+- **El recurso no se cambia** después de abrir la incidencia.
+- **Seguridad:** igual que en `ManageSpaces`: `#[Locked]` en `editingId`, la incidencia se busca entre las
+  visibles (404 si no) y se autoriza en cada acción, también al guardar.
+- **Validación en vivo** (`wire:model.blur`), estado de carga al guardar y al filtrar, y `wire:confirm` al
+  borrar.
 
 ## Reparto entre componente y servicios
 

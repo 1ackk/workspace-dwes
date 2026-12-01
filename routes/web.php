@@ -11,9 +11,11 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\Manager\ResourceController;
 use App\Http\Controllers\MyBookingController;
 use App\Livewire\BookingCalendar;
+use App\Livewire\ManageIncidents;
 use App\Livewire\ManageSpaces;
 use App\Livewire\MyBookings;
 use App\Models\Booking;
+use App\Models\Incident;
 use App\Models\Space;
 use Illuminate\Support\Facades\Route;
 
@@ -55,6 +57,12 @@ Route::middleware('auth')->group(function () {
 
     // Detalle de una factura: InvoicePolicy decide con Gate::authorize en el controlador
     Route::get('invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
+
+    // Incidencias (Livewire, CRUD): entra quien puede abrir una (IncidentPolicy::create); gestionar
+    // y borrar los autoriza el componente en cada acción (update y delete)
+    Route::livewire('incidents', ManageIncidents::class)
+        ->middleware('can:create,'.Incident::class)
+        ->name('incidents.index');
 
     // Detalle de una incidencia: IncidentPolicy decide con Gate::authorize en el controlador
     Route::get('incidents/{incident}', [IncidentController::class, 'show'])->name('incidents.show');
