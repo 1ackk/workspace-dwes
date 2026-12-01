@@ -79,11 +79,11 @@ return [
     */
 
     // Sprint 6: la aplicación está escrita en español (los textos de __() son la clave) y lang/en.json
-    // la traduce al inglés. El idioma de respaldo es el inglés para los archivos de Laravel
-    // (validation, auth…) que no estén en lang/es.
+    // la traduce al inglés. El respaldo también es el español: trans_choice() usa el idioma de
+    // respaldo cuando el texto no está en un archivo del idioma actual, y en español no lo está.
     'locale' => env('APP_LOCALE', 'es'),
 
-    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
+    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'es'),
 
     /*
      * Idiomas que se pueden elegir en el selector, con su nombre en ese mismo idioma. Lo usan el

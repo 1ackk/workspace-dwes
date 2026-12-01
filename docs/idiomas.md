@@ -41,6 +41,12 @@ petición, también las de Livewire:
 
 Los idiomas que se pueden elegir están en `config('app.available_locales')`.
 
+**El idioma de respaldo también es el español** (`APP_FALLBACK_LOCALE=es`). `trans_choice()` busca el
+texto en los archivos del idioma actual y, si no está, usa el de respaldo. En español los textos no
+están en ningún archivo (son la clave), así que con respaldo en inglés un plural saldría en inglés
+aunque la página esté en español. Lo comprueba el test "a translated text with a plural uses the
+right form in both languages".
+
 **Selector:** en el menú hay un botón por idioma (`ES`, `EN`), que manda un POST a `locale.update`
 (`LocaleController`). Valida el idioma contra la lista, lo guarda en la sesión y, si hay usuario, en
 su perfil, y vuelve a la página anterior. Una cuenta nueva se queda con el idioma en el que se
@@ -65,7 +71,7 @@ en el idioma del destinatario sin más código. El aviso de Telegram se construy
   una regla sin mensaje propio usa `lang/es/validation.php`.
 - **Mensajes:** el correo de confirmación y el aviso de Telegram salen en el idioma del destinatario.
 
-`phpunit.xml` fija `APP_LOCALE=es` para que los tests no dependan del `.env` local.
+`phpunit.xml` fija `APP_LOCALE=es` y `APP_FALLBACK_LOCALE=es` para que los tests no dependan del `.env` local.
 
 ## Cómo añadir un texto
 

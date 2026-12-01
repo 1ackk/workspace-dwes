@@ -108,7 +108,7 @@ En PowerShell, la copia es `Copy-Item .env.example .env`. `.env.example` ya vien
 
 | Variable | Valor | Para qué |
 |---|---|---|
-| `APP_LOCALE` | `es` | Idioma por defecto; el inglés se elige en el menú ([docs/idiomas.md](docs/idiomas.md)) |
+| `APP_LOCALE`, `APP_FALLBACK_LOCALE` | `es` | Idioma por defecto y de respaldo; el inglés se elige en el menú ([docs/idiomas.md](docs/idiomas.md)) |
 | `DB_CONNECTION` | `sqlite` | La base es `database/database.sqlite` |
 | `QUEUE_CONNECTION` | `database` | Los jobs van a la tabla `jobs` y los procesa el worker (paso 5) |
 | `MAIL_MAILER` | `log` | Los correos se escriben en `storage/logs/laravel.log`; no se envía ninguno |
