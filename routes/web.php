@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Manager\ResourceController;
 use App\Http\Controllers\MyBookingController;
 use App\Http\Controllers\Reports\OccupancyReportController;
@@ -22,6 +23,9 @@ use Illuminate\Support\Facades\Route;
 
 // Zona pública
 Route::view('/', 'home')->name('home');
+
+// Idioma (sprint 6): para invitados y usuarios con sesión
+Route::post('locale', [LocaleController::class, 'update'])->name('locale.update');
 
 // Autenticación: un usuario autenticado es redirigido al panel
 Route::middleware('guest')->group(function () {

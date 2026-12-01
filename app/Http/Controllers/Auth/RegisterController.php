@@ -22,7 +22,8 @@ class RegisterController extends Controller
     {
         // Usuario y rol juntos o nada: si falla la asignación del rol, no queda un usuario sin rol.
         $user = DB::transaction(function () use ($request): User {
-            $user = User::create($request->validated());
+            // La cuenta nueva se queda con el idioma en el que se ha registrado.
+            $user = User::create([...$request->validated(), 'locale' => app()->getLocale()]);
 
             $user->assignRole(RoleName::Member);
 

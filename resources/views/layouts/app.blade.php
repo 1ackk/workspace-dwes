@@ -41,6 +41,16 @@
                         <a href="{{ route('login') }}" class="hover:underline">{{ __('Iniciar sesión') }}</a>
                         <a href="{{ route('register') }}" class="hover:underline">{{ __('Crear cuenta') }}</a>
                     @endauth
+
+                    {{-- Selector de idioma (sprint 6): un botón por idioma; el actual va marcado. --}}
+                    <form method="POST" action="{{ route('locale.update') }}" class="flex items-center gap-1 border-l border-gray-200 pl-4" aria-label="{{ __('Idioma') }}">
+                        @csrf
+                        @foreach (config('app.available_locales') as $code => $language)
+                            <button type="submit" name="locale" value="{{ $code }}" lang="{{ $code }}" title="{{ $language }}"
+                                @class(['cursor-pointer rounded px-1.5 py-0.5 uppercase', 'bg-gray-900 text-white' => app()->getLocale() === $code, 'hover:underline' => app()->getLocale() !== $code])
+                                @if (app()->getLocale() === $code) aria-current="true" @endif>{{ $code }}</button>
+                        @endforeach
+                    </form>
                 </nav>
             </div>
         </header>

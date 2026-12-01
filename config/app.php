@@ -78,9 +78,21 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    // Sprint 6: la aplicación está escrita en español (los textos de __() son la clave) y lang/en.json
+    // la traduce al inglés. El idioma de respaldo es el inglés para los archivos de Laravel
+    // (validation, auth…) que no estén en lang/es.
+    'locale' => env('APP_LOCALE', 'es'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
+
+    /*
+     * Idiomas que se pueden elegir en el selector, con su nombre en ese mismo idioma. Lo usan el
+     * middleware SetLocale, la ruta locale.update y el menú.
+     */
+    'available_locales' => [
+        'es' => 'Español',
+        'en' => 'English',
+    ],
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 

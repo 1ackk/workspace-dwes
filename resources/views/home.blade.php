@@ -1,4 +1,4 @@
-<x-layouts::app :title="__('Inicio')">
+<x-layouts::app :title="__('Página de inicio')">
     <div class="flex flex-col gap-4">
         <h1 class="text-3xl font-semibold">{{ __('Bienvenido a :app', ['app' => config('app.name')]) }}</h1>
 
