@@ -147,7 +147,8 @@ Recordatorios enviados: 0.
 ```
 
 - Dos correos `Recordatorio: tu reserva empieza el … a las …`, al momento (job síncrono).
-- La segunda ejecución envía 0: cada reserva queda marcada (`reminder_sent_at`) y no se repite.
+- La segunda ejecución envía 0: cada reserva queda marcada (`reminder_sent_at`) y entregada
+  (`reminder_delivered_at`), así que no se repite. Solo se reenvía si el correo falló.
 - Si en el flujo 1 se reservó para mañana o pasado, esa reserva también entra y dirá 3.
 
 ## f) Flujo 5: facturas del mes anterior y avisos de vencimiento

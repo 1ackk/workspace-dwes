@@ -312,3 +312,102 @@ describe('event, synchronous job and mail', function () {
         (new SendBookingReminderMailJob($booking))->failed(new RuntimeException('SMTP caído'));
     });
 });
+
+describe('delivery status and controlled resend', function () {
+    test('a delivered reminder is marked as delivered after one attempt', function () {
+        Mail::fake();
+        $booking = remindableBooking('2026-12-01 15:00');
+
+        $this->reminders->remindUpcoming(now(), 24);
+
+        $booking->refresh();
+        expect($booking->reminder_attempts)->toBe(1)
+            ->and($booking->reminder_delivered_at?->toDateTimeString())->toBe('2026-12-01 09:00:00');
+    });
+
+    test('a transport failure leaves it undelivered and a later run resends it once', function () {
+        Exceptions::fake();
+        Mail::shouldReceive('to')->andThrow(new RuntimeException('SMTP caído'));
+        $booking = remindableBooking('2026-12-01 15:00');
+
+        expect($this->reminders->remindUpcoming(now(), 24))->toBe(1);
+
+        $booking->refresh();
+        expect($booking->reminder_attempts)->toBe(1)
+            ->and($booking->reminder_delivered_at)->toBeNull();
+
+        // El servidor de correo vuelve a funcionar: se quita el doble que fallaba.
+        Carbon::setTestNow('2026-12-01 10:00:00');
+        app()->forgetInstance('mail.manager');
+        Mail::clearResolvedInstances();
+        Mail::fake();
+
+        expect($this->reminders->remindUpcoming(now(), 24))->toBe(1)
+            ->and($this->reminders->remindUpcoming(now(), 24))->toBe(0);
+
+        Mail::assertSentCount(1);
+        $booking->refresh();
+        expect($booking->reminder_attempts)->toBe(2)
+            ->and($booking->reminder_sent_at?->toDateTimeString())->toBe('2026-12-01 10:00:00')
+            ->and($booking->reminder_delivered_at?->toDateTimeString())->toBe('2026-12-01 10:00:00');
+    });
+
+    test('a failed reminder is not resent before the retry interval', function () {
+        Mail::fake();
+        $booking = remindableBooking('2026-12-01 15:00');
+        Booking::query()->whereKey($booking->id)->update(['reminder_sent_at' => now()->subMinutes(29), 'reminder_attempts' => 1]);
+
+        expect($this->reminders->countUpcoming(now(), 24))->toBe(0)
+            ->and($this->reminders->remindUpcoming(now(), 24))->toBe(0);
+
+        Mail::assertNothingSent();
+    });
+
+    test('resends stop after the maximum number of attempts', function () {
+        Mail::fake();
+        $booking = remindableBooking('2026-12-01 15:00');
+        Booking::query()->whereKey($booking->id)->update([
+            'reminder_sent_at' => now()->subHour(),
+            'reminder_attempts' => ReminderService::MAX_REMINDER_ATTEMPTS,
+        ]);
+
+        expect($this->reminders->remindUpcoming(now(), 24))->toBe(0);
+
+        Mail::assertNothingSent();
+    });
+
+    test('a failed reminder is not resent once the booking has started', function () {
+        Mail::fake();
+        $booking = remindableBooking('2026-12-01 08:30');
+        Booking::query()->whereKey($booking->id)->update(['reminder_sent_at' => now()->subHours(2), 'reminder_attempts' => 1]);
+
+        expect($this->reminders->remindUpcoming(now(), 24))->toBe(0);
+
+        Mail::assertNothingSent();
+    });
+
+    test('a delivered reminder is never resent', function () {
+        Mail::fake();
+        $booking = remindableBooking('2026-12-01 15:00');
+        Booking::query()->whereKey($booking->id)->update([
+            'reminder_sent_at' => now()->subHours(2),
+            'reminder_delivered_at' => now()->subHours(2),
+            'reminder_attempts' => 1,
+        ]);
+
+        expect($this->reminders->remindUpcoming(now(), 24))->toBe(0);
+
+        Mail::assertNothingSent();
+    });
+
+    test('the dry run also counts the pending resends', function () {
+        $booking = remindableBooking('2026-12-01 15:00');
+        Booking::query()->whereKey($booking->id)->update(['reminder_sent_at' => now()->subHour(), 'reminder_attempts' => 1]);
+
+        $this->artisan('bookings:remind-upcoming', ['--dry-run' => true])
+            ->expectsOutput('Simulación: reservas que se recordarían en las próximas 24 horas: 1. No se ha enviado nada.')
+            ->assertExitCode(0);
+
+        expect($booking->fresh()->reminder_attempts)->toBe(1);
+    });
+});
