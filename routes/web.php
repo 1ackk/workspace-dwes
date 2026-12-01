@@ -10,6 +10,7 @@ use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\Manager\ResourceController;
 use App\Http\Controllers\MyBookingController;
+use App\Http\Controllers\Reports\OccupancyReportController;
 use App\Livewire\BookingCalendar;
 use App\Livewire\ManageIncidents;
 use App\Livewire\ManageSpaces;
@@ -67,6 +68,12 @@ Route::middleware('auth')->group(function () {
 
     // Detalle de una incidencia: IncidentPolicy decide con Gate::authorize en el controlador
     Route::get('incidents/{incident}', [IncidentController::class, 'show'])->name('incidents.show');
+});
+
+// Informe de ocupación en PDF: responsable (sus espacios), contable y administrador (todos)
+Route::middleware(['auth', 'can:reports.view'])->prefix('reports')->name('reports.')->group(function () {
+    Route::get('occupancy', [OccupancyReportController::class, 'create'])->name('occupancy');
+    Route::get('occupancy/pdf', [OccupancyReportController::class, 'pdf'])->name('occupancy.pdf');
 });
 
 // Gestión por rol: otro rol recibe un 403 y un invitado va al login
