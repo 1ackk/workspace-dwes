@@ -18,7 +18,7 @@ class RoleSeeder extends Seeder
         'spaces.view-any', 'spaces.create', 'spaces.update', 'spaces.delete',
         'resources.view-any', 'resources.create', 'resources.update', 'resources.delete',
         'bookings.view-any', 'bookings.view', 'bookings.create', 'bookings.confirm', 'bookings.cancel',
-        'incidents.view-any', 'incidents.view', 'incidents.create', 'incidents.update', 'incidents.respond',
+        'incidents.view-any', 'incidents.view', 'incidents.create', 'incidents.update', 'incidents.respond', 'incidents.delete',
         'invoices.view-any', 'invoices.view', 'invoices.create', 'invoices.void',
         'payments.view-any', 'payments.view', 'payments.create',
         'tariffs.view-any', 'tariffs.manage',

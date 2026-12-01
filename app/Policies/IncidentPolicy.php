@@ -56,11 +56,17 @@ class IncidentPolicy
     }
 
     /**
-     * Las incidencias no se borran: la matriz no da ese permiso a ningún rol.
+     * Borrar (sprint 6, CRUD de incidencias): el administrador (incidents.delete) cualquiera; el
+     * autor, la suya, para retirar una incidencia abierta por error. Que solo pueda mientras sigue
+     * abierta lo decide el componente (ManageIncidents::delete), no la policy: aquí solo "quién".
      */
     public function delete(User $user, Incident $incident): bool
     {
-        return false;
+        if ($user->can('incidents.delete')) {
+            return true;
+        }
+
+        return $user->can('incidents.create') && $this->isAuthor($user, $incident);
     }
 
     private function isAuthor(User $user, Incident $incident): bool

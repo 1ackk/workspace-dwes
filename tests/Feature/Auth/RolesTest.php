@@ -66,7 +66,7 @@ describe('role seeder', function () {
         'usuario' => [
             RoleName::Member,
             ['bookings.create', 'payments.create', 'incidents.respond'],
-            ['bookings.view-any', 'incidents.update', 'tariffs.manage', 'users.manage'],
+            ['bookings.view-any', 'incidents.update', 'incidents.delete', 'tariffs.manage', 'users.manage'],
         ],
         'recepción' => [
             RoleName::Reception,
@@ -76,7 +76,7 @@ describe('role seeder', function () {
         'responsable de espacio' => [
             RoleName::SpaceManager,
             ['resources.create', 'incidents.update', 'incidents.respond', 'reports.view'],
-            ['resources.delete', 'bookings.cancel', 'tariffs.manage'],
+            ['resources.delete', 'bookings.cancel', 'tariffs.manage', 'incidents.delete'],
         ],
         'contable' => [
             RoleName::Accountant,

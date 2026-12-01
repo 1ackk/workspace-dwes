@@ -38,6 +38,7 @@ deciden las cinco policies de `app/Policies`.
 | `incidents.create` | ✓ | ✓† | ✓† | | ✓ |
 | `incidents.update` | | | ✓* | | ✓ |
 | `incidents.respond` | ✓* | ✓*† | ✓* | | ✓ |
+| `incidents.delete` | | | | | ✓ |
 | `invoices.view-any` | | | | ✓ | ✓ |
 | `invoices.view` | ✓* | | | ✓ | ✓ |
 | `invoices.create` | | | | ✓† | ✓ |
@@ -132,14 +133,20 @@ detalle, que es de solo lectura:
 | `create` | Sí | Sí | Sí | No | Sí |
 | `respond` | Las suyas | Solo las que abrió ella | Las suyas y las de sus recursos | No | Todas |
 | `update` (estado o cierre) | No | No | Las de sus recursos | No | Todas |
-| `delete` | No | No | No | No | No |
+| `delete` | Las suyas (solo abiertas) | Las suyas (solo abiertas) | Las suyas (solo abiertas) | No | Todas |
 
 El responsable del recurso se deriva de `spaces.manager_id`. Un responsable que abre una incidencia
 en un espacio ajeno la ve y responde, pero no cambia su estado.
 
 Dónde se aplica: el detalle `incidents/{incident}` (`IncidentController::show`) llama a
 `Gate::authorize('view', $incident)`. El responsable de otro espacio, un miembro que no es el autor y el contable
-reciben 403.
+reciben 403. Desde el sprint 6, el CRUD Livewire `App\Livewire\ManageIncidents` (`incidents`) entra con
+`can:create,Incident` y llama a `Gate::authorize()` con `create`, `update` y `delete` en cada acción.
+
+**Borrar (sprint 6).** Hasta el sprint 5 las incidencias no se borraban. Para el CRUD se añade el permiso
+`incidents.delete` (solo el administrador, que borra cualquiera) y el autor puede **retirar** la suya. La policy
+dice quién (administrador o autor con `incidents.create`); que el autor solo pueda mientras la incidencia sigue
+**abierta** lo decide el componente, igual que el resto de reglas de estado (ver la tabla de abajo).
 
 ### InvoicePolicy
 
