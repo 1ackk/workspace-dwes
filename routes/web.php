@@ -57,6 +57,7 @@ Route::middleware('auth')->group(function () {
 
     // Detalle de una factura: InvoicePolicy decide con Gate::authorize en el controlador
     Route::get('invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
+    Route::get('invoices/{invoice}/pdf', [InvoiceController::class, 'pdf'])->name('invoices.pdf');
 
     // Incidencias (Livewire, CRUD): entra quien puede abrir una (IncidentPolicy::create); gestionar
     // y borrar los autoriza el componente en cada acción (update y delete)

@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Invoice;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class InvoiceController extends Controller
@@ -16,18 +19,41 @@ class InvoiceController extends Controller
     {
         Gate::authorize('view', $invoice);
 
+        return view('invoices.show', $this->invoiceData($invoice));
+    }
+
+    /**
+     * La misma factura en PDF (sprint 6, PDF sencillo). Misma autorización y mismos datos que el
+     * detalle: el PDF es otra forma de pintar la página, no otra consulta con otras reglas.
+     */
+    public function pdf(Invoice $invoice): Response
+    {
+        Gate::authorize('view', $invoice);
+
+        return Pdf::loadView('pdf.invoice', $this->invoiceData($invoice))
+            ->setPaper('a4')
+            ->download('factura-'.Str::slug($invoice->number).'.pdf');
+    }
+
+    /**
+     * Datos que comparten el detalle y el PDF.
+     *
+     * @return array{invoice: Invoice, balance: string, isOverdue: bool}
+     */
+    private function invoiceData(Invoice $invoice): array
+    {
         // Mismo cálculo de saldo que el scope overdueInvoices, en una consulta.
         $balance = Invoice::query()
             ->whereKey($invoice->id)
             ->selectSub(Invoice::balanceQuery(), 'balance')
             ->value('balance');
 
-        $invoice->load(['user', 'bookings', 'payments']);
+        $invoice->load(['user', 'bookings.resources', 'payments']);
 
-        return view('invoices.show', [
+        return [
             'invoice' => $invoice,
             'balance' => number_format((float) $balance, 2, '.', ''),
             'isOverdue' => Invoice::query()->whereKey($invoice->id)->overdueInvoices()->exists(),
-        ]);
+        ];
     }
 }
