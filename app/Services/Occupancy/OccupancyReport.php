@@ -120,7 +120,7 @@ readonly class OccupancyReport
      * franja cuenta solo por la parte que cae en ese día; las disponibles salen del mismo cálculo
      * que ResourceOccupancy, día a día.
      *
-     * @param  Collection<int, Resource>  $resources
+     * @param  Collection<int, \App\Models\Resource>  $resources
      * @return array<int, array<string, mixed>>
      */
     private static function days(Collection $resources, CarbonImmutable $from, CarbonImmutable $end): array
