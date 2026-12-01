@@ -149,10 +149,22 @@ en PowerShell y con la conexión `mysql`:
 $env:DB_CONNECTION='mysql'; $env:DB_HOST='127.0.0.1'; $env:DB_PORT='3306'; $env:DB_DATABASE='workspace_test'; $env:DB_USERNAME='root'; $env:DB_PASSWORD=''; php artisan test --group=concurrency; Remove-Item Env:DB_*
 ```
 
-**Última ejecución en un motor real:** 01/12/2026, MySQL 8.4.13 (InnoDB) con una base `workspace_test`
-desechable y `lock_deadlocks` activado: **8 de 8 pruebas pasan** (180 aserciones), en dos ejecuciones
-seguidas. Son las 8 que la suite normal omite con SQLite. No se ha ejecutado en MariaDB ni en
-PostgreSQL. Antes de la defensa conviene repetirla en el equipo propio con el comando de arriba.
+Con MariaDB o PostgreSQL basta cambiar `DB_CONNECTION` (`mariadb` o `pgsql`) y el puerto y usuario
+de ese motor.
+
+**Últimas ejecuciones en motores reales (01/12/2026)**, cada una contra una base `workspace_test`
+desechable en un contenedor. Son las 8 pruebas que la suite normal omite con SQLite:
+
+| Motor | Resultado | Observaciones |
+|---|---|---|
+| MySQL 8.4.13 (InnoDB) | **8 de 8 pasan** (180 aserciones) | Con `lock_deadlocks` activado; repetida varias veces |
+| MariaDB 11.4.14 (InnoDB) | **8 de 8 pasan** (180 aserciones) | En MariaDB `lock_deadlocks` viene activado de serie |
+| PostgreSQL 17.12 | **7 pasan, 1 omitida** (175 aserciones) | Se omite a propósito el control negativo del contador de interbloqueos, que solo existe en InnoDB |
+
+La primera ejecución en MariaDB encontró un fallo **de la prueba, no de la aplicación**: la función
+`deadlockCount()` leía la columna `status` de `information_schema.innodb_metrics`, que en MariaDB se
+llama `enabled` (1/0). Daba el error 1054 en las tres pruebas que miran el contador. Ahora la consulta
+depende del motor. Antes de la defensa conviene repetirla en el equipo propio con el comando de arriba.
 
 Cómo consigue la simultaneidad, sin `pcntl`: cada hijo (`tests/Concurrency/booking_worker.php`)
 arranca Laravel y avisa `READY` por stdout. Cuando todos están listos, el padre les envía por stdin
