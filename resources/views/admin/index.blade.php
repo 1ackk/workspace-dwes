@@ -5,6 +5,7 @@
         <p class="text-gray-700">{{ __('Página provisional para el rol administrador.') }}</p>
 
         <a href="{{ route('manager.spaces.index') }}" class="font-medium underline">{{ __('Espacios') }}</a>
+        <a href="{{ route('reports.occupancy') }}" class="font-medium underline">{{ __('Informe de ocupación (PDF)') }}</a>
         <a href="{{ route('manager.resources.index') }}" class="font-medium underline">{{ __('Recursos') }}</a>
 
         <section class="flex flex-col gap-3">

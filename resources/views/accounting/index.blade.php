@@ -2,6 +2,8 @@
     <div class="flex flex-col gap-6">
         <h1 class="text-2xl font-semibold">{{ __('Contabilidad') }}</h1>
 
+        <a href="{{ route('reports.occupancy') }}" class="font-medium underline">{{ __('Informe de ocupación (PDF)') }}</a>
+
         <section class="flex flex-col gap-3 sm:max-w-md">
             <h2 class="text-lg font-semibold">{{ __('Generar facturas') }}</h2>
 
