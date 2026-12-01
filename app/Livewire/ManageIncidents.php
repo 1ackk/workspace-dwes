@@ -309,9 +309,14 @@ class ManageIncidents extends Component
      */
     private function editableStatuses(): array
     {
-        $current = IncidentStatus::tryFrom((string) Incident::query()->whereKey($this->editingId)->value('status'));
+        // value() ya devuelve el enum: el cast de 'status' del modelo se aplica también aquí.
+        $current = Incident::query()->whereKey($this->editingId)->value('status');
 
-        return $current === null ? [] : $this->statusOptions([$current, ...$current->nextStatuses()]);
+        if (! $current instanceof IncidentStatus) {
+            return [];
+        }
+
+        return $this->statusOptions([$current, ...$current->nextStatuses()]);
     }
 
     /**
