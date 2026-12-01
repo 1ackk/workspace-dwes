@@ -5,6 +5,7 @@ use App\Enums\RoleName;
 use App\Models\Booking;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\Resource;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Support\Carbon;
@@ -149,4 +150,68 @@ test('the balance uses the same calculation as overdueInvoices', function () {
         ->assertViewHas('balance', $fromScope);
 
     expect($fromScope)->toBe('54.50');
+});
+
+describe('pdf', function () {
+    test('the owner downloads the invoice as a PDF file', function () {
+        $response = $this->actingAs($this->owner)
+            ->get(route('invoices.pdf', $this->invoice))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertDownload('factura-fac-2026-000123.pdf');
+
+        expect(substr((string) $response->getContent(), 0, 5))->toBe('%PDF-');
+    });
+
+    test('the PDF shows the same data as the detail: number, customer, bookings, payments and balance', function () {
+        $this->invoice->bookings()->firstOrFail()->resources()->attach(
+            Resource::factory()->create(['name' => 'Sala Azul']),
+            ['start_at' => '2026-11-10 10:00:00', 'end_at' => '2026-11-10 12:00:00', 'precio_final' => '100.00'],
+        );
+        Payment::factory()->create(['invoice_id' => $this->invoice->id, 'amount' => '40.00']);
+
+        $html = view('pdf.invoice', [
+            'invoice' => $this->invoice->load(['user', 'bookings.resources', 'payments']),
+            'balance' => '60.00',
+            'isOverdue' => false,
+        ])->render();
+
+        expect($html)->toContain('FAC-2026-000123')
+            ->toContain(e($this->owner->name))
+            ->toContain('Sala Azul')
+            ->toContain('100,00 €')
+            ->toContain('40,00 €')
+            ->toContain('60,00 €')
+            ->not->toContain('Vencida');
+    });
+
+    test('the detail links to the PDF', function () {
+        $this->actingAs($this->owner)
+            ->get(route('invoices.show', $this->invoice))
+            ->assertSee(route('invoices.pdf', $this->invoice));
+    });
+
+    test('the accountant and the administrator download any invoice', function (RoleName $role) {
+        $this->actingAs(userWithRole($role))
+            ->get(route('invoices.pdf', $this->invoice))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+    })->with([
+        'contable' => RoleName::Accountant,
+        'administrador' => RoleName::Admin,
+    ]);
+
+    test('the PDF follows the same authorization as the detail', function (RoleName $role) {
+        $this->actingAs(userWithRole($role))
+            ->get(route('invoices.pdf', $this->invoice))
+            ->assertForbidden();
+    })->with([
+        'otro usuario' => RoleName::Member,
+        'recepción' => RoleName::Reception,
+        'responsable' => RoleName::SpaceManager,
+    ]);
+
+    test('a guest goes to the login', function () {
+        $this->get(route('invoices.pdf', $this->invoice))->assertRedirect(route('login'));
+    });
 });

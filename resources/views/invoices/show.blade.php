@@ -1,6 +1,9 @@
 <x-layouts::app :title="__('Factura :number', ['number' => $invoice->number])">
     <div class="flex flex-col gap-6">
-        <h1 class="text-2xl font-semibold">{{ __('Factura :number', ['number' => $invoice->number]) }}</h1>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <h1 class="text-2xl font-semibold">{{ __('Factura :number', ['number' => $invoice->number]) }}</h1>
+            <a href="{{ route('invoices.pdf', $invoice) }}" class="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">{{ __('Descargar PDF') }}</a>
+        </div>
 
         <dl class="grid grid-cols-2 gap-2 text-sm sm:max-w-md">
             <dt class="font-medium">{{ __('Cliente') }}</dt>
