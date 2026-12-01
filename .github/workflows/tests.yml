@@ -1,5 +1,8 @@
 name: tests
 
+# Todo PR a main tiene que pasar estos jobs antes de poder fusionarse (protección de rama
+# de main, ver docs/ci.md). Cada job es un check con nombre propio en el PR.
+
 on:
   push:
     branches:
@@ -9,8 +12,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PHP_VERSION: '8.4'
+
 jobs:
-  ci:
+  pint:
+    name: Estilo (Pint)
     runs-on: ubuntu-latest
 
     steps:
@@ -22,7 +33,53 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.4'
+          php-version: ${{ env.PHP_VERSION }}
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Run Pint
+        run: composer lint:check
+
+  phpstan:
+    name: Análisis estático (PHPStan)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Run PHPStan
+        run: composer types:check -- --no-progress --error-format=github
+
+  tests:
+    name: Tests (SQLite)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
           tools: composer:v2
           coverage: none
 
@@ -31,8 +88,101 @@ jobs:
         with:
           node-version: '22'
 
+      # Instala dependencias, crea .env y la base SQLite, migra y compila los assets (las
+      # vistas usan @vite, así que el manifest tiene que existir).
       - name: Setup Application
         run: composer setup
 
-      - name: Run CI Checks
-        run: composer ci:check
+      # Las pruebas de concurrencia se omiten solas con SQLite; corren en el job de abajo.
+      - name: Run tests
+        run: |
+          php artisan config:clear --ansi
+          php artisan test --exclude-group=concurrency
+
+  concurrency:
+    name: Concurrencia (${{ matrix.name }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: MySQL
+            connection: mysql
+            image: mysql:8.4
+            port: 3306
+            health: mysqladmin ping -h 127.0.0.1 -uroot -psecret
+          - name: MariaDB
+            connection: mariadb
+            image: mariadb:11.4
+            port: 3306
+            health: healthcheck.sh --connect --innodb_initialized
+          - name: PostgreSQL
+            connection: pgsql
+            image: postgres:17
+            port: 5432
+            health: pg_isready -U root -d workspace_test
+
+    services:
+      database:
+        image: ${{ matrix.image }}
+        ports:
+          - ${{ matrix.port }}:${{ matrix.port }}
+        env:
+          MYSQL_ROOT_PASSWORD: secret
+          MYSQL_DATABASE: workspace_test
+          MARIADB_ROOT_PASSWORD: secret
+          MARIADB_DATABASE: workspace_test
+          POSTGRES_USER: root
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: workspace_test
+        options: >-
+          --health-cmd="${{ matrix.health }}"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      DB_CONNECTION: ${{ matrix.connection }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: ${{ matrix.port }}
+      DB_DATABASE: workspace_test
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          tools: composer:v2
+          extensions: pdo_mysql, pdo_pgsql
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      # La prueba lee el contador de interbloqueos de InnoDB y falla si está apagado.
+      - name: Enable InnoDB deadlock counter
+        if: matrix.connection != 'pgsql'
+        run: |
+          php <<'PHP'
+          <?php
+          $pdo = new PDO('mysql:host=127.0.0.1;port=3306', 'root', 'secret');
+          $pdo->exec("SET GLOBAL innodb_monitor_enable = 'lock_deadlocks'");
+          echo "lock_deadlocks activado\n";
+          PHP
+
+      # La prueba migra workspace_test desde cero y lanza procesos PHP simultáneos.
+      - name: Run concurrency tests
+        run: php artisan test --group=concurrency
