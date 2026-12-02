@@ -10,6 +10,7 @@ use App\Services\Notifications\PermanentDeliveryException;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Traits\Localizable;
 use Throwable;
 
 /**
@@ -21,7 +22,7 @@ use Throwable;
  */
 class SendBookingConfirmedTelegramJob implements ShouldQueue
 {
-    use Queueable;
+    use Localizable, Queueable;
 
     public const string QUEUE = 'mail';
 
@@ -50,7 +51,10 @@ class SendBookingConfirmedTelegramJob implements ShouldQueue
         }
 
         try {
-            $channel->send($user->telegram_chat_id, $this->message());
+            // El texto, en el idioma del usuario: la cola no tiene petición ni middleware de idioma.
+            $message = $this->withLocale($user->preferredLocale(), fn (): string => $this->message());
+
+            $channel->send($user->telegram_chat_id, $message);
         } catch (PermanentDeliveryException $exception) {
             $this->fail($exception);
         }

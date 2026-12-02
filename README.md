@@ -108,6 +108,7 @@ En PowerShell, la copia es `Copy-Item .env.example .env`. `.env.example` ya vien
 
 | Variable | Valor | Para qué |
 |---|---|---|
+| `APP_LOCALE`, `APP_FALLBACK_LOCALE` | `es` | Idioma por defecto y de respaldo; el inglés se elige en el menú ([docs/idiomas.md](docs/idiomas.md)) |
 | `DB_CONNECTION` | `sqlite` | La base es `database/database.sqlite` |
 | `QUEUE_CONNECTION` | `database` | Los jobs van a la tabla `jobs` y los procesa el worker (paso 5) |
 | `MAIL_MAILER` | `log` | Los correos se escriben en `storage/logs/laravel.log`; no se envía ninguno |
@@ -281,6 +282,8 @@ Lo que la aplicación **no** cubre todavía, dicho tal cual:
 | [`docs/eventos.md`](docs/eventos.md) | Eventos, listeners, jobs, colas y correos; cómo arrancar el worker |
 | [`docs/facturacion.md`](docs/facturacion.md) | Generar las facturas de un mes: reglas, número, vencimiento y atomicidad |
 | [`docs/livewire.md`](docs/livewire.md) | Componentes Livewire: la pantalla de reserva BookingCalendar |
+| [`docs/informes.md`](docs/informes.md) | Informes en PDF: factura y ocupación por periodo |
+| [`docs/idiomas.md`](docs/idiomas.md) | Versión bilingüe: archivos de traducción, selector de idioma y tests |
 | [`docs/telegram.md`](docs/telegram.md) | A2: avisos por Telegram, canal simulado y cómo configurar un bot real |
 | [`docs/scopes.md`](docs/scopes.md) | Los siete scopes |
 | [`docs/comandos.md`](docs/comandos.md) | Los comandos Artisan y su programación |
