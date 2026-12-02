@@ -36,7 +36,14 @@ disponibilidad y concurrencia, facturación e incidencias.
   reserven a la vez la misma franja, retención de 15 minutos hasta el pago y cancelación con antelación mínima.
 - **Precio por tramos:** tarifa base y recargos de tarde y fin de semana, calculados en céntimos enteros y con la hora
   de Madrid.
-- **Pantalla de reserva con Livewire** (`/calendar`): rejilla de franjas, precio, reserva y pago simulado.
+- **Cuatro componentes Livewire:** la pantalla de reserva (`/calendar`), "Mis reservas" con filtros en vivo, y los
+  CRUD de espacios y de incidencias, con validación en vivo y autorización en cada acción.
+- **Informes en PDF** (dompdf): la factura y el informe de ocupación por periodo, de varias páginas con subtotales,
+  ranking y desglose por día.
+- **Español e inglés:** archivos de traducción, selector ES/EN y el idioma guardado en el perfil (también en los
+  avisos de Telegram).
+- **Hojas de cálculo (A1):** exportar e importar los recursos en xlsx o csv, validando cada fila y sin guardar nada
+  si alguna falla.
 - **Eventos, colas y correos:** 5 eventos con sus listeners y jobs (3 en la cola `mail`) y 5 correos en español:
   reserva confirmada, cancelada, caducada, recordatorio de reserva próxima y factura vencida.
 - **Facturación mensual:** `invoices:generate` crea una factura por usuario con las reservas completadas del mes,
@@ -58,6 +65,8 @@ disponibilidad y concurrencia, facturación e incidencias.
 | Roles y permisos | spatie/laravel-permission |
 | Frontend | Blade, Tailwind CSS 4, Vite |
 | Base de datos | SQLite (desarrollo y tests); MySQL para la prueba de concurrencia |
+| PDF y hojas de cálculo | barryvdh/laravel-dompdf, maatwebsite/excel (A1) |
+| Idiomas | Archivos de traducción de Laravel (`lang/`), español e inglés |
 | Calidad | Pest, Pint, Larastan |
 
 ---
@@ -145,7 +154,8 @@ php artisan queue:work --queue=mail,default
 
 **Sin el worker, los correos en cola no salen.** `--queue=mail,default` es necesario: los correos y los avisos van a la
 cola `mail`. Para las tareas programadas, además, `php artisan schedule:work` (ver [docs/comandos.md](docs/comandos.md)).
-El guion completo para enseñarlo está en [docs/demostracion.md](docs/demostracion.md).
+El guion completo para enseñarlo está en [docs/demostracion.md](docs/demostracion.md) (sprint 5) y
+[docs/sprint-6.md](docs/sprint-6.md) (sprint 6).
 
 > [!TIP]
 > `composer setup` hace de una vez la instalación, la copia de `.env`, `key:generate`, `migrate --force`,
@@ -191,6 +201,9 @@ la caché, la sesión y el correo, y hace la cola síncrona.
 | `composer install` | La base de datos del paso 4 |
 | El manifest de `npm run build` | |
 | El `.env` con su clave (`phpunit.xml` no define `APP_KEY`) | |
+
+**Cobertura:** `php artisan test --exclude-group=concurrency --coverage` (necesita pcov o Xdebug). El CI la mide en
+cada PR, en el job `Cobertura (SQLite)`.
 
 La prueba de concurrencia (`tests/Concurrency`) se omite con SQLite: la explica la sección siguiente.
 
@@ -265,8 +278,8 @@ Lo que la aplicación **no** cubre todavía, dicho tal cual:
   probado solo con `DB::listen` en SQLite).
 - **La pantalla de reserva** crea reservas de un solo recurso, "Descartar" no libera la franja hasta que caduca la
   retención, y la rejilla no se actualiza sola con las reservas de otros usuarios mientras se mira.
-- **Listados que faltan:** un usuario no tiene listado de sus facturas ni de sus incidencias (se llega a cada una por
-  su URL), y el responsable no tiene listado de las reservas de su espacio.
+- **Listados que faltan:** un usuario no tiene listado de sus facturas (se llega a cada una por su URL), y el
+  responsable no tiene listado de las reservas de su espacio.
 - **Telegram solo avisa de la confirmación;** los otros cuatro eventos solo envían correo.
 - **`invoices:generate` no se programa:** se lanza a mano o desde el panel al cerrar un mes.
 
@@ -281,7 +294,7 @@ Lo que la aplicación **no** cubre todavía, dicho tal cual:
 | [`docs/reservas.md`](docs/reservas.md) | Disponibilidad, bloqueo, confirmación, cancelación y prueba de concurrencia |
 | [`docs/eventos.md`](docs/eventos.md) | Eventos, listeners, jobs, colas y correos; cómo arrancar el worker |
 | [`docs/facturacion.md`](docs/facturacion.md) | Generar las facturas de un mes: reglas, número, vencimiento y atomicidad |
-| [`docs/livewire.md`](docs/livewire.md) | Componentes Livewire: la pantalla de reserva BookingCalendar |
+| [`docs/livewire.md`](docs/livewire.md) | Los cuatro componentes Livewire: reserva, mis reservas y los CRUD de espacios e incidencias |
 | [`docs/informes.md`](docs/informes.md) | Informes en PDF: factura y ocupación por periodo |
 | [`docs/hojas-calculo.md`](docs/hojas-calculo.md) | A1: exportar e importar recursos con una hoja de cálculo (Laravel Excel) |
 | [`docs/validacion.md`](docs/validacion.md) | Auditoría de validación de los formularios y mapa de tests del sprint 6 |
@@ -290,4 +303,6 @@ Lo que la aplicación **no** cubre todavía, dicho tal cual:
 | [`docs/scopes.md`](docs/scopes.md) | Los siete scopes |
 | [`docs/comandos.md`](docs/comandos.md) | Los comandos Artisan y su programación |
 | [`docs/demostracion.md`](docs/demostracion.md) | Guion de demostración del sprint 5, paso a paso |
+| [`docs/sprint-6.md`](docs/sprint-6.md) | Cierre del sprint 6: qué se ha construido, guion de demostración y límites |
+| [`docs/ci.md`](docs/ci.md) | Integración continua: los checks del CI y la cobertura |
 | [`docs/sprint-4.md`](docs/sprint-4.md) | Resumen del sprint 4 y su guion de demostración (estado de entonces) |

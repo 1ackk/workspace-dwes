@@ -17,6 +17,11 @@ Las pruebas de concurrencia lanzan procesos PHP simultáneos contra una base rea
 `workspace_test`, que el propio job levanta como servicio. En MySQL y MariaDB el job activa
 antes el contador `lock_deadlocks` de InnoDB, que la prueba necesita.
 
+Hay un séptimo job, `Cobertura (SQLite)`, que repite los tests de `Tests (SQLite)` con pcov y deja
+el porcentaje de cobertura en el resumen del job (pestaña *Summary* de la ejecución). Es
+informativo: no está entre los checks obligatorios y no falla por un porcentaje. En local:
+`php artisan test --exclude-group=concurrency --coverage` (necesita pcov o Xdebug).
+
 `composer test` sigue sirviendo para pasar Pint, PHPStan y los tests de una vez en local.
 
 ## Protección de rama de `main`
