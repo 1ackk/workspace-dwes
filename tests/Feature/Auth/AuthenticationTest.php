@@ -89,6 +89,21 @@ describe('login', function () {
         $this->post(route('login'), [])
             ->assertSessionHasErrors(['email', 'password']);
     });
+
+    test('rejects each invalid field with its message in Spanish', function (array $data, string $field, string $message) {
+        $this->post(route('login'), [...loginWith('ana@workspace.test'), ...$data])
+            ->assertSessionHasErrors([$field => $message]);
+
+        $this->assertGuest();
+    })->with([
+        'sin correo' => [['email' => ''], 'email', 'El correo electrónico es obligatorio.'],
+        'correo que no es texto' => [['email' => ['ana@workspace.test']], 'email', 'El correo electrónico no es válido.'],
+        'correo mal formado' => [['email' => 'ana-arroba-workspace'], 'email', 'El correo electrónico no es válido.'],
+        'correo largo' => [['email' => str_repeat('a', 250).'@workspace.test'], 'email', 'El correo electrónico no puede superar los 255 caracteres.'],
+        'sin contraseña' => [['password' => ''], 'password', 'La contraseña es obligatoria.'],
+        'contraseña que no es texto' => [['password' => ['x']], 'password', 'La contraseña no es válida.'],
+        'recordarme no booleano' => [['remember' => 'quizá'], 'remember', 'El valor de "Recordarme" no es válido.'],
+    ]);
 });
 
 describe('rate limiting', function () {

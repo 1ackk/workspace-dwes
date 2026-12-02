@@ -120,6 +120,26 @@ test('rejects missing data', function () {
     expect(User::count())->toBe(0);
 });
 
+test('rejects each invalid field with its message in Spanish', function (array $data, string $field, string $message) {
+    User::factory()->create(['email' => 'luis@workspace.test']);
+
+    $this->post(route('register'), validRegistration($data))
+        ->assertSessionHasErrors([$field => $message]);
+
+    expect(User::query()->where('email', 'ana@workspace.test')->exists())->toBeFalse();
+})->with([
+    'sin nombre' => [['name' => ''], 'name', 'El nombre es obligatorio.'],
+    'nombre que no es texto' => [['name' => ['Ana']], 'name', 'El nombre no es válido.'],
+    'nombre largo' => [['name' => str_repeat('a', 256)], 'name', 'El nombre no puede superar los 255 caracteres.'],
+    'sin correo' => [['email' => ''], 'email', 'El correo electrónico es obligatorio.'],
+    'correo mal formado' => [['email' => 'ana-arroba-workspace'], 'email', 'El correo electrónico no es válido.'],
+    'correo largo' => [['email' => str_repeat('a', 250).'@workspace.test'], 'email', 'El correo electrónico no puede superar los 255 caracteres.'],
+    'correo repetido' => [['email' => 'luis@workspace.test'], 'email', 'Ya existe una cuenta con este correo electrónico.'],
+    'sin contraseña' => [['password' => '', 'password_confirmation' => ''], 'password', 'La contraseña es obligatoria.'],
+    'contraseña corta' => [['password' => 'corta', 'password_confirmation' => 'corta'], 'password', 'La contraseña debe tener al menos 8 caracteres.'],
+    'confirmación distinta' => [['password_confirmation' => 'otra-distinta'], 'password', 'La confirmación de la contraseña no coincide.'],
+]);
+
 test('rejects an email sent as an array', function () {
     $this->post(route('register'), validRegistration(['email' => ['ana@workspace.test']]))
         ->assertSessionHasErrors('email');

@@ -279,6 +279,28 @@ describe('reserve', function () {
         'hora que no existe' => ['selectionEnd', '25:00', 'date_format'],
         'recurso inactivo' => ['resourceId', fn () => Resource::factory()->create(['active' => false])->id, 'exists'],
     ]);
+
+    test('each invalid field shows its message in Spanish', function (string $property, mixed $value, string $message) {
+        $component = calendarFor($this->member)
+            ->set('selectionStart', '10:00')
+            ->set('selectionEnd', '10:00')
+            ->set($property, $value instanceof Closure ? $value() : $value)
+            ->call('reserve')
+            ->assertHasErrors($property);
+
+        // Se compara el texto aparte: assertHasErrors() toma lo que va tras ":" por parámetros de una regla.
+        expect($component->errors()->first($property))->toBe($message)
+            ->and(Booking::count())->toBe(0);
+    })->with([
+        'sin recurso' => ['resourceId', null, 'Elige un recurso.'],
+        'recurso inactivo' => ['resourceId', fn () => Resource::factory()->create(['active' => false])->id, 'El recurso no existe o no está disponible.'],
+        'recurso que no existe' => ['resourceId', 999999, 'El recurso no existe o no está disponible.'],
+        'sin día' => ['day', '', 'Elige un día.'],
+        'día mal formado' => ['day', '02/12/2026', 'El día no es válido.'],
+        'día pasado' => ['day', '2026-11-30', 'No se puede reservar un día pasado.'],
+        'hora de inicio mal formada' => ['selectionStart', '10h', 'La hora elegida no es válida.'],
+        'hora final mal formada' => ['selectionEnd', '25:00', 'La hora elegida no es válida.'],
+    ]);
 });
 
 describe('pay', function () {

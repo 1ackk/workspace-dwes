@@ -283,6 +283,7 @@ Lo que la aplicación **no** cubre todavía, dicho tal cual:
 | [`docs/facturacion.md`](docs/facturacion.md) | Generar las facturas de un mes: reglas, número, vencimiento y atomicidad |
 | [`docs/livewire.md`](docs/livewire.md) | Componentes Livewire: la pantalla de reserva BookingCalendar |
 | [`docs/informes.md`](docs/informes.md) | Informes en PDF: factura y ocupación por periodo |
+| [`docs/validacion.md`](docs/validacion.md) | Auditoría de validación de los formularios y mapa de tests del sprint 6 |
 | [`docs/idiomas.md`](docs/idiomas.md) | Versión bilingüe: archivos de traducción, selector de idioma y tests |
 | [`docs/telegram.md`](docs/telegram.md) | A2: avisos por Telegram, canal simulado y cómo configurar un bot real |
 | [`docs/scopes.md`](docs/scopes.md) | Los siete scopes |

@@ -161,6 +161,9 @@ describe('create', function () {
         'recurso que no existe' => [['resourceId' => '999999'], 'resourceId', 'El recurso no existe o no está disponible.'],
         'sin título' => [['title' => ''], 'title', 'El título es obligatorio.'],
         'título corto' => [['title' => 'Mal'], 'title', 'El título debe tener al menos 5 caracteres.'],
+        // Auditoría (parte 7): se valida el texto ya recortado, como se guarda.
+        'título corto rodeado de espacios' => [['title' => '   Mal   '], 'title', 'El título debe tener al menos 5 caracteres.'],
+        'descripción corta rodeada de espacios' => [['description' => '     Roto     '], 'description', 'La descripción debe tener al menos 10 caracteres.'],
         'título largo' => [['title' => str_repeat('a', 256)], 'title', 'El título no puede superar los 255 caracteres.'],
         'sin descripción' => [['description' => ''], 'description', 'Describe qué ha pasado.'],
         'descripción corta' => [['description' => 'Roto'], 'description', 'La descripción debe tener al menos 10 caracteres.'],
