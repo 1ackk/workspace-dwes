@@ -5,7 +5,9 @@ use App\Http\Controllers\Admin\MaintenanceController;
 
 /**
  * Recuento de los mínimos del proyecto buscando en el código, para que una clase de más o de menos
- * se note en los tests. El listener y el job de Telegram son la ampliación A2, aparte del núcleo.
+ * se note en los tests. El listener y el job de Telegram son la ampliación A2, y la exportación e
+ * importación de recursos, la A1: van aparte del núcleo. Que cada texto tenga traducción lo comprueba
+ * LocalizationTest.
  */
 function phpFilesIn(string $directory): array
 {
@@ -60,6 +62,24 @@ test('7 scopes', function () {
 test('4 Livewire classes, 2 of them CRUD', function () {
     expect(array_map('basename', phpFilesIn('Livewire')))->toBe(['BookingCalendar.php', 'ManageIncidents.php', 'ManageSpaces.php', 'MyBookings.php'])
         ->and(array_map('basename', filesContaining('Livewire', 'public function delete(')))->toBe(['ManageIncidents.php', 'ManageSpaces.php']);
+});
+
+test('2 PDF documents: the invoice (simple) and the occupancy report (complex)', function () {
+    expect(array_map('basename', glob(resource_path('views/pdf/*.blade.php')) ?: []))->toBe(['invoice.blade.php', 'occupancy.blade.php'])
+        ->and(filesContaining('Http/Controllers', 'Pdf::loadView('))->toHaveCount(1)
+        ->and(filesContaining('Http/Controllers/Reports', 'Pdf::loadView('))->toHaveCount(1);
+});
+
+test('bilingual: Spanish and English, with Spanish as the fallback', function () {
+    expect(array_keys(config('app.available_locales')))->toBe(['es', 'en'])
+        ->and(config('app.fallback_locale'))->toBe('es')
+        ->and(lang_path('en.json'))->toBeFile()
+        ->and(lang_path('es/validation.php'))->toBeFile();
+});
+
+test('A1: one export and one import of resources with a spreadsheet', function () {
+    expect(array_map('basename', phpFilesIn('Exports')))->toBe(['ResourcesExport.php'])
+        ->and(array_map('basename', phpFilesIn('Imports')))->toBe(['ResourcesImport.php']);
 });
 
 test('composer dev listens to the mail queue, where every mail and notice goes', function () {

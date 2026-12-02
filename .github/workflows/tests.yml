@@ -99,6 +99,44 @@ jobs:
           php artisan config:clear --ansi
           php artisan test --exclude-group=concurrency
 
+  # Cobertura de los tests (pcov). Es informativa: no está entre los checks obligatorios de main y
+  # no falla por un porcentaje. El total sale en el resumen del job (pestaña Summary).
+  coverage:
+    name: Cobertura (SQLite)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          tools: composer:v2
+          coverage: pcov
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Setup Application
+        run: composer setup
+
+      - name: Measure coverage
+        run: |
+          php artisan config:clear --ansi
+          php artisan test --exclude-group=concurrency --coverage --compact | tee coverage.txt
+          {
+            echo '### Cobertura de los tests (SQLite, sin el grupo concurrency)'
+            echo '```'
+            grep -E 'Total|Tests:' coverage.txt | sed 's/\x1b\[[0-9;]*m//g'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   concurrency:
     name: Concurrencia (${{ matrix.name }})
     runs-on: ubuntu-latest
