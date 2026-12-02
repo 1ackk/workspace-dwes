@@ -157,6 +157,7 @@ class ManageSpaces extends Component
     {
         $this->notice = null;
         $this->problem = null;
+        $this->trimText();
 
         if ($this->editingId === null) {
             Gate::authorize('create', Space::class);
@@ -258,6 +259,18 @@ class ManageSpaces extends Component
         return view('livewire.manage-spaces', [
             'managers' => $this->showForm && $this->editingId === null ? $this->managerOptions() : [],
         ]);
+    }
+
+    /**
+     * Auditoría de validación (sprint 6, parte 7): se valida lo mismo que se guarda. Livewire no pasa
+     * por el middleware TrimStrings, así que sin esto " Sala" pasaría la regla unique (no existe con
+     * el espacio delante) y al guardarse como "Sala" chocaría con el índice único de la base.
+     */
+    private function trimText(): void
+    {
+        $this->name = trim($this->name);
+        $this->description = trim($this->description);
+        $this->location = trim($this->location);
     }
 
     /**

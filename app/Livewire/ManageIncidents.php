@@ -149,6 +149,7 @@ class ManageIncidents extends Component
     {
         $this->notice = null;
         $this->problem = null;
+        $this->trimText();
 
         if ($this->editingId === null) {
             Gate::authorize('create', Incident::class);
@@ -349,6 +350,16 @@ class ManageIncidents extends Component
             ->get()
             ->mapWithKeys(fn (Resource $resource) => [$resource->id => $resource->space->name.' · '.$resource->name])
             ->all();
+    }
+
+    /**
+     * Auditoría de validación (sprint 6, parte 7): se valida lo mismo que se guarda. Livewire no pasa
+     * por el middleware TrimStrings, así que sin esto "   Mal  " cumpliría min:5 y se guardaría "Mal".
+     */
+    private function trimText(): void
+    {
+        $this->title = trim($this->title);
+        $this->description = trim($this->description);
     }
 
     private function user(): User

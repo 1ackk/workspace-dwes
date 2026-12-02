@@ -152,6 +152,10 @@ describe('create', function () {
     })->with([
         'sin nombre' => [['name' => ''], 'name', 'El nombre es obligatorio.'],
         'nombre repetido' => [['name' => 'Espacio Ajeno'], 'name', 'Ya existe un espacio con ese nombre.'],
+        // Auditoría (parte 7): se valida el texto ya recortado, como se guarda.
+        'nombre repetido con espacios alrededor' => [['name' => '  Espacio Ajeno  '], 'name', 'Ya existe un espacio con ese nombre.'],
+        'nombre solo con espacios' => [['name' => '   '], 'name', 'El nombre es obligatorio.'],
+        'ubicación solo con espacios' => [['location' => '   '], 'location', 'La ubicación es obligatoria.'],
         'nombre largo' => [['name' => str_repeat('a', 256)], 'name', 'El nombre no puede superar los 255 caracteres.'],
         'descripción larga' => [['description' => str_repeat('a', 2001)], 'description', 'La descripción no puede superar los 2000 caracteres.'],
         'sin ubicación' => [['location' => ''], 'location', 'La ubicación es obligatoria.'],

@@ -124,21 +124,30 @@ describe('create', function () {
         $this->assertDatabaseMissing('resources', ['name' => 'Sala Nueva']);
     });
 
-    test('rejects each invalid field', function (string $field, mixed $value) {
+    test('rejects each invalid field with its message in Spanish', function (string $field, mixed $value, string $message) {
         $this->actingAs($this->manager)
             ->post(route('manager.resources.store'), resourceData([
                 'space_id' => $this->space->id,
                 $field => $value,
             ]))
-            ->assertSessionHasErrors($field);
+            ->assertSessionHasErrors([$field => $message]);
+
+        $this->assertDatabaseMissing('resources', ['name' => 'Sala Nueva']);
     })->with([
-        'sin nombre' => ['name', ''],
-        'tipo fuera del enum' => ['type', 'garage'],
-        'capacidad decimal' => ['capacity', 1.5],
-        'capacidad negativa' => ['capacity', -1],
-        'tarifa no numérica' => ['hourly_rate', 'gratis'],
-        'tarifa negativa' => ['hourly_rate', -0.01],
-        'tarifa con tres decimales' => ['hourly_rate', 1.234],
+        'sin nombre' => ['name', '', 'El nombre es obligatorio.'],
+        'nombre que no es texto' => ['name', ['Sala'], 'El nombre no es válido.'],
+        'nombre largo' => ['name', str_repeat('a', 256), 'El nombre no puede superar los 255 caracteres.'],
+        'sin tipo' => ['type', '', 'El tipo es obligatorio.'],
+        'tipo fuera del enum' => ['type', 'garage', 'El tipo no es válido.'],
+        'sin capacidad' => ['capacity', '', 'La capacidad es obligatoria.'],
+        'capacidad decimal' => ['capacity', 1.5, 'La capacidad debe ser un número entero.'],
+        'capacidad negativa' => ['capacity', -1, 'La capacidad no puede ser negativa.'],
+        'capacidad excesiva' => ['capacity', 65536, 'La capacidad no puede superar 65535.'],
+        'sin tarifa' => ['hourly_rate', '', 'La tarifa por hora es obligatoria.'],
+        'tarifa no numérica' => ['hourly_rate', 'gratis', 'La tarifa por hora debe ser un número.'],
+        'tarifa negativa' => ['hourly_rate', -0.01, 'La tarifa por hora no puede ser negativa.'],
+        'tarifa con tres decimales' => ['hourly_rate', 1.234, 'La tarifa por hora admite como máximo dos decimales.'],
+        'tarifa excesiva' => ['hourly_rate', 1000000, 'La tarifa por hora no puede superar 999999.99.'],
     ]);
 
     test('requires a space that exists', function (mixed $spaceId) {

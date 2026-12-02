@@ -24,7 +24,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
+            'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string'],
             'remember' => ['nullable', 'boolean'],
         ];
@@ -39,6 +39,7 @@ class LoginRequest extends FormRequest
             'email.required' => __('El correo electrónico es obligatorio.'),
             'email.string' => __('El correo electrónico no es válido.'),
             'email.email' => __('El correo electrónico no es válido.'),
+            'email.max' => __('El correo electrónico no puede superar los :max caracteres.'),
             'password.required' => __('La contraseña es obligatoria.'),
             'password.string' => __('La contraseña no es válida.'),
             'remember.boolean' => __('El valor de "Recordarme" no es válido.'),
