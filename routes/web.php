@@ -10,6 +10,7 @@ use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Manager\ResourceController;
+use App\Http\Controllers\Manager\ResourceSpreadsheetController;
 use App\Http\Controllers\MyBookingController;
 use App\Http\Controllers\Reports\OccupancyReportController;
 use App\Livewire\BookingCalendar;
@@ -113,6 +114,11 @@ Route::middleware('auth')->group(function () {
         ->name('manager.')
         ->middleware('role:'.RoleName::SpaceManager->value.'|'.RoleName::Admin->value)
         ->group(function () {
+            // A1: exportar e importar recursos con una hoja de cálculo (antes del resource para que
+            // "export" no se lea como un {resource})
+            Route::get('resources/export', [ResourceSpreadsheetController::class, 'export'])->name('resources.export');
+            Route::post('resources/import', [ResourceSpreadsheetController::class, 'import'])->name('resources.import');
+
             Route::resource('resources', ResourceController::class)->except(['show', 'destroy']);
 
             // Espacios (Livewire, CRUD): para entrar, SpacePolicy::viewManagement; crear, editar y
