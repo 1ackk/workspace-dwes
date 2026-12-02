@@ -129,11 +129,11 @@ jobs:
       - name: Measure coverage
         run: |
           php artisan config:clear --ansi
-          php artisan test --exclude-group=concurrency --coverage --compact | tee coverage.txt
+          vendor/bin/pest --exclude-group=concurrency --compact --coverage-text=coverage.txt --colors=never
           {
             echo '### Cobertura de los tests (SQLite, sin el grupo concurrency)'
             echo '```'
-            grep -E 'Total|Tests:' coverage.txt | sed 's/\x1b\[[0-9;]*m//g'
+            sed -n '/Summary:/,/^$/p' coverage.txt | tee /dev/stderr
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
