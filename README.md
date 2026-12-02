@@ -67,7 +67,7 @@ disponibilidad y concurrencia, facturación e incidencias.
 Pasos para tener la aplicación y la suite de pruebas funcionando desde un clon nuevo. Todos los comandos se ejecutan en
 la raíz del repositorio.
 
-**Necesitas:** PHP 8.3 o superior con `pdo_sqlite`, Composer, y Node.js con npm.
+**Necesitas:** PHP 8.3 o superior con `pdo_sqlite`, `gd` y `zip` (las usa Laravel Excel), Composer, y Node.js con npm.
 
 ### 1. Instalar dependencias
 
@@ -283,6 +283,7 @@ Lo que la aplicación **no** cubre todavía, dicho tal cual:
 | [`docs/facturacion.md`](docs/facturacion.md) | Generar las facturas de un mes: reglas, número, vencimiento y atomicidad |
 | [`docs/livewire.md`](docs/livewire.md) | Componentes Livewire: la pantalla de reserva BookingCalendar |
 | [`docs/informes.md`](docs/informes.md) | Informes en PDF: factura y ocupación por periodo |
+| [`docs/hojas-calculo.md`](docs/hojas-calculo.md) | A1: exportar e importar recursos con una hoja de cálculo (Laravel Excel) |
 | [`docs/validacion.md`](docs/validacion.md) | Auditoría de validación de los formularios y mapa de tests del sprint 6 |
 | [`docs/idiomas.md`](docs/idiomas.md) | Versión bilingüe: archivos de traducción, selector de idioma y tests |
 | [`docs/telegram.md`](docs/telegram.md) | A2: avisos por Telegram, canal simulado y cómo configurar un bot real |
