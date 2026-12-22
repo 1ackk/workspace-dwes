@@ -26,7 +26,26 @@
 
         <section class="flex flex-col gap-2">
             <h2 class="text-lg font-semibold">{{ __('Descripción') }}</h2>
-            <p class="whitespace-pre-line text-sm text-gray-800">{{ $incident->description }}</p>
+            {{-- Sin escapar porque RichText::clean() solo deja las etiquetas del editor (A7). --}}
+            <div class="rich-text text-sm text-gray-800">{!! \App\Support\RichText::clean($incident->description) !!}</div>
         </section>
+
+        @if ($incident->attachments)
+            <section class="flex flex-col gap-2">
+                <h2 class="text-lg font-semibold">{{ __('Adjuntos') }}</h2>
+                <ul class="flex flex-wrap gap-4 text-sm">
+                    @foreach ($incident->attachments as $attachment)
+                        <li class="w-40">
+                            <a href="{{ route('incidents.attachment', [$incident, $attachment['file']]) }}" target="_blank" class="flex flex-col gap-1 underline">
+                                @if (str_starts_with($attachment['mime'], 'image/'))
+                                    <img src="{{ route('incidents.attachment', [$incident, $attachment['file']]) }}" alt="" loading="lazy" class="h-28 w-40 rounded-md border border-gray-200 object-cover">
+                                @endif
+                                <span class="truncate">{{ $attachment['name'] }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
     </div>
 </x-layouts::app>

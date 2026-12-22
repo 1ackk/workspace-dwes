@@ -19,14 +19,20 @@ class SetLocale
 
     public function handle(Request $request, Closure $next): Response
     {
-        $user = $request->user();
-        $locale = $user instanceof User ? $user->locale : $request->session()->get(self::SESSION_KEY);
-
-        if (self::isAvailable($locale)) {
-            App::setLocale($locale);
-        }
+        App::setLocale(self::current());
 
         return $next($request);
+    }
+
+    /**
+     * El idioma elegido ahora mismo. Lo usa también el cambio de idioma en vivo (WithLiveLocale).
+     */
+    public static function current(): string
+    {
+        $user = auth()->user();
+        $locale = $user instanceof User ? $user->locale : session(self::SESSION_KEY);
+
+        return self::isAvailable($locale) ? $locale : config()->string('app.locale');
     }
 
     /**

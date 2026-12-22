@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Enums\BookingStatus;
 use App\Enums\RoleName;
 use App\Livewire\Concerns\WithCurrentUser;
+use App\Livewire\Concerns\WithLiveLocale;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,7 +37,7 @@ use Livewire\WithPagination;
 #[Title('Usuarios')]
 class ManageUsers extends Component
 {
-    use WithCurrentUser, WithPagination;
+    use WithCurrentUser, WithLiveLocale, WithPagination;
 
     public const PER_PAGE = 15;
 

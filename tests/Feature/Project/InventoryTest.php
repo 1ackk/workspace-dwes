@@ -85,6 +85,20 @@ test('A1: one export and one import of resources with a spreadsheet', function (
         ->and(array_map('basename', phpFilesIn('Imports')))->toBe(['ResourcesImport.php']);
 });
 
+test('A6: every Livewire class changes its language live', function () {
+    expect(filesContaining('Livewire', 'Concerns\\WithLiveLocale;'))->toBe(phpFilesIn('Livewire'));
+});
+
+test('A7 and A8: the editor is in resources and incidents, and the drop zone in incidents', function () {
+    $screensWith = fn (string $tag): array => array_values(array_map('basename', array_filter(
+        glob(resource_path('views/livewire/*.blade.php')) ?: [],
+        fn (string $file) => str_contains((string) file_get_contents($file), $tag),
+    )));
+
+    expect($screensWith('<x-form.editor '))->toBe(['manage-incidents.blade.php', 'manage-resources.blade.php'])
+        ->and($screensWith('<x-form.dropzone '))->toBe(['manage-incidents.blade.php']);
+});
+
 test('composer dev listens to the mail queue, where every mail and notice goes', function () {
     $composer = json_decode((string) file_get_contents(base_path('composer.json')), true);
     $dev = implode(' ', $composer['scripts']['dev']);

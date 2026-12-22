@@ -6,6 +6,11 @@
         <x-form.date name="day" :label="__('Día')" :value="$day" :min="today()->toDateString()" wire:model.live="day" />
     </div>
 
+    @if ($description !== '')
+        {{-- Sin escapar porque RichText::clean() solo deja las etiquetas del editor (A7). --}}
+        <div class="rich-text text-sm text-gray-700 sm:max-w-xl">{!! $description !!}</div>
+    @endif
+
     @if ($notice)
         <p role="status" class="text-sm text-green-700">
             {{ $notice }}

@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Enums\BookingStatus;
 use App\Exceptions\BookingNotCancellableException;
 use App\Livewire\Concerns\WithCurrentUser;
+use App\Livewire\Concerns\WithLiveLocale;
 use App\Models\Booking;
 use App\Services\Booking\BookingService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -32,7 +33,7 @@ use Livewire\WithPagination;
 #[Title('Mis reservas')]
 class MyBookings extends Component
 {
-    use WithCurrentUser, WithPagination;
+    use WithCurrentUser, WithLiveLocale, WithPagination;
 
     public const PER_PAGE = 10;
 

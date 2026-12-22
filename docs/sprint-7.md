@@ -15,6 +15,9 @@ Livewire e informes, segunda fase (14/12/2026–10/01/2027).
 
 `tests/Feature/Project/InventoryTest.php` cuenta los mínimos en el código y falla si sobra o falta alguno.
 
+Además, las tres ampliaciones opcionales del sprint: **A6** idioma en vivo, **A7** editor WYSIWYG y **A8** adjuntos
+arrastrando y soltando. Están en [ampliaciones-sprint-7.md](ampliaciones-sprint-7.md), con su guion de demostración.
+
 ## Deuda técnica corregida
 
 - **Informe de ocupación descolocado:** un `float` en el pie repartía 4 páginas en 20 y el pie decía "Página 1 de 0".
@@ -81,10 +84,10 @@ php artisan test --exclude-group=concurrency
 - Una reserva creada en recepción la tiene que pagar su dueño en 15 minutos.
 - Las fechas van como `dd/mm/aaaa` en los dos idiomas (formato británico en inglés).
 - Los datos que escriben los usuarios no se traducen.
-- El idioma se cambia recargando la página: el cambio en vivo es la ampliación A6, que no está hecha.
 
 ## Para el documento de alcance
 
 > **Sprint 7 (Livewire e informes, segunda fase) · completado.** Siete clases Livewire, cinco de ellas CRUD
 > (espacios, recursos, usuarios, reservas e incidencias); cinco PDF, tres complejos (ocupación, incidencias y resumen
-> de espacios); interfaz completa en español e inglés, y revisión de los cinco componentes de vista.
+> de espacios); interfaz completa en español e inglés, y revisión de los cinco componentes de vista. Ampliaciones A6
+> (idioma en vivo), A7 (editor WYSIWYG) y A8 (adjuntos arrastrando y soltando).

@@ -28,7 +28,26 @@
 
             <x-form.input name="title" :label="__('Título')" wire:model.blur="title" required />
 
-            <x-form.textarea name="description" :label="__('Qué ha pasado')" :rows="4" wire:model.blur="description" />
+            <x-form.editor name="description" :label="__('Qué ha pasado')" wire:key="description-{{ $editingId ?? 'new' }}" />
+
+            <x-form.dropzone name="uploads" :label="__('Adjuntos')" :hint="__('Hasta :max archivos JPG, PNG, WebP o PDF, de 5 MB como mucho.', ['max' => \App\Services\Incidents\IncidentAttachments::MAX_FILES])" accept=".jpg,.jpeg,.png,.webp,.pdf" wire:model="uploads" />
+
+            @if ($attachments !== [] || $uploads !== [])
+                <ul class="flex flex-col gap-1 text-sm" aria-label="{{ __('Archivos de la incidencia') }}">
+                    @foreach ($attachments as $attachment)
+                        <li wire:key="attachment-{{ $attachment['file'] }}" class="flex items-center justify-between gap-3">
+                            <a href="{{ route('incidents.attachment', [$editingId, $attachment['file']]) }}" target="_blank" class="truncate underline">{{ $attachment['name'] }}</a>
+                            <button type="button" wire:click="removeAttachment('{{ $attachment['file'] }}')" wire:confirm="{{ __('¿Seguro que quieres quitar «:name»? No se puede deshacer.', ['name' => $attachment['name']]) }}" class="cursor-pointer text-red-700 underline">{{ __('Quitar') }}</button>
+                        </li>
+                    @endforeach
+                    @foreach ($uploads as $upload)
+                        <li wire:key="upload-{{ $upload->getFilename() }}" class="flex items-center justify-between gap-3">
+                            <span class="truncate">{{ $upload->getClientOriginalName() }} <span class="text-gray-600">{{ __('(se guardará con la incidencia)') }}</span></span>
+                            <button type="button" wire:click="$removeUpload('uploads', '{{ $upload->getFilename() }}')" class="cursor-pointer text-red-700 underline">{{ __('Quitar') }}</button>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
 
             @if ($editingId !== null)
                 <x-form.select name="status" :label="__('Estado')" :options="$nextStatuses" :placeholder="false" wire:model="status" />

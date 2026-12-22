@@ -3,6 +3,9 @@
 Los **cinco tipos** que pide el proyecto (M8) son componentes Blade anónimos en
 `resources/views/components/form/`. En el sprint 7 se añade `textarea`, que hacía falta en tres CRUD.
 
+Las ampliaciones añaden dos más: `editor` (A7, en Recursos e Incidencias) y `dropzone` (A8, en Incidencias). Están en
+[ampliaciones-sprint-7.md](ampliaciones-sprint-7.md).
+
 | Pantalla | `input` | `date` | `select` | `checkbox` | `textarea` |
 |---|:-:|:-:|:-:|:-:|:-:|
 | Inicio de sesión | ✓ | | | ✓ | |
@@ -11,9 +14,9 @@ Los **cinco tipos** que pide el proyecto (M8) son componentes Blade anónimos en
 | Mis reservas (filtros) | | ✓ | ✓ | | |
 | Gestión de reservas | ✓ | ✓ | ✓ | ✓ | |
 | Espacios | ✓ | | ✓ | | ✓ |
-| Recursos e importación | ✓ | | ✓ | ✓ | ✓ |
+| Recursos e importación | ✓ | | ✓ | ✓ | |
 | Usuarios y roles | ✓ | | ✓ | ✓ | |
-| Incidencias | ✓ | | ✓ | | ✓ |
+| Incidencias | ✓ | | ✓ | | |
 | Generar facturas | ✓ | | | | |
 | Informes en PDF (periodo) | | ✓ | ✓ | | |
 

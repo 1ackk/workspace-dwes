@@ -22,7 +22,7 @@ mismas formas. Hay un test que lo comprueba para cada texto.
 
 | Archivo | Para qué |
 |---|---|
-| `lang/en.json` | Todos los textos de la aplicación en inglés (494) |
+| `lang/en.json` | Todos los textos de la aplicación en inglés (515) |
 | `lang/es/validation.php` | Mensajes de validación de Laravel en español, para las reglas sin mensaje propio, y los nombres de los campos (`email` → "correo electrónico") |
 | `lang/es/auth.php`, `passwords.php`, `pagination.php` | Los demás archivos de Laravel en español |
 | `lang/es.json` | Los textos en inglés de la paginación de Laravel y Livewire ("Showing", "results"…) |
@@ -49,7 +49,8 @@ right form in both languages".
 
 **Selector:** en el menú hay un botón por idioma (`ES`, `EN`), que manda un POST a `locale.update`
 (`LocaleController`). Valida el idioma contra la lista, lo guarda en la sesión y, si hay usuario, en
-su perfil, y vuelve a la página anterior. Una cuenta nueva se queda con el idioma en el que se
+su perfil, y vuelve a la página anterior. Con JavaScript el cambio es en vivo, sin recargar (A6, en
+[ampliaciones-sprint-7.md](ampliaciones-sprint-7.md)); sin él, el formulario funciona igual que antes. Una cuenta nueva se queda con el idioma en el que se
 registró.
 
 **Correos y Telegram:** se envían desde la cola, donde no hay petición ni middleware. `User`

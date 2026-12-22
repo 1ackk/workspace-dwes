@@ -33,7 +33,7 @@
             <x-form.select name="spaceId" :label="__('Espacio')" :options="$spaces" wire:model.live="spaceId" required />
             <x-form.input name="name" :label="__('Nombre')" wire:model.blur="name" required />
             <x-form.select name="type" :label="__('Tipo')" :options="$types" wire:model="type" required />
-            <x-form.textarea name="description" :label="__('Descripción')" wire:model.blur="description" />
+            <x-form.editor name="description" :label="__('Descripción')" wire:key="description-{{ $editingId ?? 'new' }}" />
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <x-form.input name="capacity" type="number" min="0" :label="__('Capacidad')" wire:model.blur="capacity" required />

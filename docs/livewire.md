@@ -149,6 +149,7 @@ Listar, abrir, gestionar y borrar incidencias en una pantalla. El detalle sigue 
   `save()` lo vuelve a comprobar (el navegador puede mandar cualquier valor). `resolved_at` se pone al
   pasar a Resuelta, se mantiene al cerrar y se quita si vuelve a En curso o Abierta.
 - **El recurso no se cambia** después de abrir la incidencia.
+- **Editor (A7) y adjuntos (A8):** ver [ampliaciones-sprint-7.md](ampliaciones-sprint-7.md).
 - **Seguridad:** igual que en `ManageSpaces`: `#[Locked]` en `editingId`, la incidencia se busca entre las
   visibles (404 si no) y se autoriza en cada acción, también al guardar.
 - **Validación en vivo** (`wire:model.blur`), estado de carga al guardar y al filtrar, y `wire:confirm` al

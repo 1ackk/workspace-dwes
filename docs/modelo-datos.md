@@ -111,7 +111,7 @@ erDiagram
         bigint booking_id FK "nulable"
         string title
         string status
-        json attachments
+        json attachments "lista de file, name, size, mime (A8)"
     }
 ```
 

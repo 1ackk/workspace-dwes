@@ -186,6 +186,7 @@ return [
         'to' => 'hasta',
         'space' => 'espacio',
         'month' => 'mes',
+        'uploads' => 'adjuntos',
     ],
 
 ];
