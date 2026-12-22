@@ -39,6 +39,14 @@ function invoiceFor(User $user, string $total, array $attributes = []): Invoice
 }
 
 describe('allowed', function () {
+    test('the invoice of a deleted user still shows its client, on the page and in the PDF', function () {
+        $this->owner->delete();
+        $accountant = userWithRole(RoleName::Accountant);
+
+        $this->actingAs($accountant)->get(route('invoices.show', $this->invoice))->assertOk()->assertSee($this->owner->name);
+        $this->actingAs($accountant)->get(route('invoices.pdf', $this->invoice))->assertOk();
+    });
+
     test('the owner sees the invoice with its pending balance', function () {
         $this->actingAs($this->owner)
             ->get(route('invoices.show', $this->invoice))

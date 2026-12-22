@@ -296,7 +296,7 @@ describe('messages sent to the user', function () {
 
         expect($channel->sent)->toHaveCount(1)
             ->and($channel->sent[0])->toStartWith(config('app.name').': booking confirmed.')
-            ->and($channel->sent[0])->toContain('Total: 24,00 €')
+            ->and($channel->sent[0])->toContain('Total: 24.00 €')
             ->and(App::getLocale())->toBe('es');
     });
 });

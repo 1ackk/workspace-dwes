@@ -37,7 +37,7 @@
                 @endforeach
             </ul>
 
-            <p class="text-sm font-semibold">{{ __('Total') }}: {{ number_format((float) $pending->total, 2, ',', '.') }} €</p>
+            <p class="text-sm font-semibold">{{ __('Total') }}: @money($pending->total)</p>
 
             <div class="flex flex-wrap gap-3">
                 <button type="button" wire:click="pay" class="cursor-pointer rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">{{ __('Pagar (simulado)') }}</button>
@@ -91,7 +91,7 @@
                         <p class="text-sm">
                             {{ __('Tramo elegido: de :from a :to.', ['from' => $selectionStart, 'to' => $this->selectionEndsAt() ?? '—']) }}
                             @if ($this->price !== null)
-                                <strong>{{ __('Precio: :price €', ['price' => number_format((float) $this->price, 2, ',', '.')]) }}</strong>
+                                <strong>{{ __('Precio: :price €', ['price' => \App\Support\Format::number($this->price)]) }}</strong>
                                 <span class="text-gray-600">{{ __('(orientativo: el precio final lo calcula el sistema al reservar)') }}</span>
                             @endif
                         </p>

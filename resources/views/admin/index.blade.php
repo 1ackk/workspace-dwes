@@ -2,7 +2,7 @@
     <div class="flex flex-col gap-4">
         <h1 class="text-2xl font-semibold">{{ __('Administración') }}</h1>
 
-        <p class="text-gray-700">{{ __('Página provisional para el rol administrador.') }}</p>
+        <p class="text-gray-700">{{ __('Gestión de todo el coworking: espacios, reservas, usuarios, informes y mantenimiento.') }}</p>
 
         <a href="{{ route('manager.spaces.index') }}" class="font-medium underline">{{ __('Espacios') }}</a>
         <a href="{{ route('reports.occupancy') }}" class="font-medium underline">{{ __('Informe de ocupación (PDF)') }}</a>
@@ -10,6 +10,7 @@
         <a href="{{ route('reports.summary') }}" class="font-medium underline">{{ __('Resumen de espacios (PDF)') }}</a>
         <a href="{{ route('manager.resources.index') }}" class="font-medium underline">{{ __('Recursos') }}</a>
         <a href="{{ route('bookings.index') }}" class="font-medium underline">{{ __('Gestión de reservas') }}</a>
+        <a href="{{ route('incidents.index') }}" class="font-medium underline">{{ __('Incidencias') }}</a>
         <a href="{{ route('users.index') }}" class="font-medium underline">{{ __('Usuarios y roles') }}</a>
 
         <section class="flex flex-col gap-3">

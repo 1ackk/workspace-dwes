@@ -4,8 +4,8 @@
     sus recursos. Cabecera, pie, estilos y tabla de comparación, en pdf/partials.
 --}}
 @php
-    $money = fn (int $cents): string => number_format($cents / 100, 2, ',', '.').' €';
-    $percent = fn (float $value): string => number_format($value, 2, ',', '.').' %';
+    $money = fn (int $cents): string => \App\Support\Format::money($cents / 100);
+    $percent = fn (float $value): string => \App\Support\Format::number($value).' %';
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -96,7 +96,7 @@
                         <tr>
                             <td>{{ $row['resource']->name }}@unless ($row['resource']->active) <span class="muted">({{ __('inactivo') }})</span>@endunless</td>
                             <td>{{ $row['resource']->type->label() }}</td>
-                            <td class="right">{{ number_format($row['occupancy']->bookedHours, 2, ',', '.') }}</td>
+                            <td class="right">@number($row['occupancy']->bookedHours)</td>
                             <td class="right">{{ $percent($row['occupancy']->percentage()) }}</td>
                             <td><div class="bar"><span style="width: {{ min(100, $row['occupancy']->percentage()) }}%;"></span></div></td>
                             <td class="right">{{ $money($row['revenue']) }}</td>
@@ -105,7 +105,7 @@
                     @endforeach
                     <tr class="subtotal">
                         <td colspan="2">{{ __('Subtotal :space', ['space' => $group['space']]) }}</td>
-                        <td class="right">{{ number_format($group['current']->bookedHours, 2, ',', '.') }}</td>
+                        <td class="right">@number($group['current']->bookedHours)</td>
                         <td class="right">{{ $percent($group['current']->occupancy()) }}</td>
                         <td></td>
                         <td class="right">{{ $money($group['current']->revenue) }}</td>

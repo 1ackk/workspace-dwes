@@ -8,7 +8,7 @@
 <x-mail::table>
 | {{ __('Factura') }} | {{ __('Vencimiento') }} | {{ __('Días de retraso') }} | {{ __('Saldo pendiente') }} |
 |:--|:--|--:|--:|
-| {{ $invoice->number }} | {{ $invoice->due_at?->format('d/m/Y') }} | {{ $daysLate }} | {{ number_format((float) $invoice->balance, 2, ',', '.') }} € |
+| {{ $invoice->number }} | {{ $invoice->due_at?->format('d/m/Y') }} | {{ $daysLate }} | @money($invoice->balance) |
 </x-mail::table>
 
 {{ __('Si ya has hecho el pago, ignora este aviso: puede tardar en reflejarse.') }}

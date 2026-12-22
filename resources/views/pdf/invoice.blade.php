@@ -63,7 +63,7 @@
                         <td>{{ $booking->date->format('d/m/Y') }}</td>
                         <td>{{ $booking->resources->pluck('name')->join(', ') ?: '—' }}</td>
                         <td>{{ $booking->status->label() }}</td>
-                        <td class="right">{{ number_format((float) $booking->total, 2, ',', '.') }} €</td>
+                        <td class="right">@money($booking->total)</td>
                     </tr>
                 @endforeach
             </tbody>
@@ -73,15 +73,15 @@
     <table class="summary">
         <tr>
             <td>{{ __('Importe') }}</td>
-            <td class="right">{{ number_format((float) $invoice->amount, 2, ',', '.') }} €</td>
+            <td class="right">@money($invoice->amount)</td>
         </tr>
         <tr>
             <td>{{ __('Pagado') }}</td>
-            <td class="right">{{ number_format((float) $invoice->payments->where('status', \App\Enums\PaymentStatus::Completed)->sum('amount'), 2, ',', '.') }} €</td>
+            <td class="right">@money($invoice->payments->where('status', \App\Enums\PaymentStatus::Completed)->sum('amount'))</td>
         </tr>
         <tr class="total">
             <td>{{ __('Saldo pendiente') }}</td>
-            <td class="right">{{ number_format((float) $balance, 2, ',', '.') }} €</td>
+            <td class="right">@money($balance)</td>
         </tr>
     </table>
 

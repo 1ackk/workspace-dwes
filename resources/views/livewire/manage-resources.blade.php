@@ -59,17 +59,11 @@
         <h2 id="import-title" class="font-semibold">{{ __('Importar desde Excel') }}</h2>
         <p class="text-sm text-gray-700">{{ __('Sube un archivo xlsx o csv con las columnas espacio, nombre, tipo, capacidad, tarifa_por_hora y activo, como el que se descarga con "Exportar a Excel". Los recursos que ya existen en ese espacio con el mismo nombre se actualizan; el resto se crean. Si alguna fila tiene errores no se importa nada.') }}</p>
 
-        <form method="POST" action="{{ route('manager.resources.import') }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3">
+        <form method="POST" action="{{ route('manager.resources.import') }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3">
             @csrf
-            <label for="file" class="sr-only">{{ __('Archivo') }}</label>
-            <input id="file" name="file" type="file" accept=".xlsx,.csv" required class="text-sm"
-                @error('file') aria-invalid="true" aria-describedby="file-error" @enderror>
+            <x-form.input name="file" type="file" :label="__('Archivo')" accept=".xlsx,.csv" required />
             <button type="submit" class="cursor-pointer rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">{{ __('Importar') }}</button>
         </form>
-
-        @error('file')
-            <p id="file-error" class="text-sm text-red-700">{{ $message }}</p>
-        @enderror
 
         @session('import_errors')
             <div class="text-sm text-red-700" role="alert">
@@ -111,7 +105,7 @@
                         <td class="p-3">{{ $resource->name }}</td>
                         <td class="p-3">{{ $resource->type->label() }}</td>
                         <td class="p-3">{{ $resource->capacity }}</td>
-                        <td class="p-3">{{ number_format((float) $resource->hourly_rate, 2, ',', '.') }} €</td>
+                        <td class="p-3">@money($resource->hourly_rate)</td>
                         <td class="p-3">{{ $resource->active ? __('Activo') : __('Inactivo') }}</td>
                         <td class="flex gap-3 p-3">
                             @can('update', $resource)
