@@ -1,4 +1,4 @@
-# Auditoría de validación y tests (sprint 6)
+# Auditoría de validación y tests (sprints 6 y 7)
 
 Revisión de todos los formularios de **más de dos campos**: qué valida cada campo, que cada regla tenga su
 propio mensaje (en español y, con `lang/en.json`, en inglés) y qué test lo comprueba. Al final, dónde
@@ -26,7 +26,9 @@ test.
 |---|---|---|---|
 | Registro | `Auth\RegisterRequest` | name, email, password (+ confirmación) | `Auth/RegistrationTest` "rejects each invalid field…" |
 | Login | `Auth\LoginRequest` | email, password, remember | `Auth/AuthenticationTest` "rejects each invalid field…" |
-| Alta y edición de recurso | `Manager\StoreResourceRequest`, `UpdateResourceRequest` | space_id, name, type, capacity, hourly_rate | `ManagerResourcesTest` "rejects each invalid field…" |
+| Alta y edición de recurso | `Livewire\ManageResources` | spaceId, name, description, type, capacity, hourlyRate, active | `Livewire/ManageResourcesTest` |
+| Alta y edición de usuario | `Livewire\ManageUsers` | name, email, role, locale, password (+ confirmación) | `Livewire/ManageUsersTest` |
+| Alta y cambio de reserva | `Livewire\ManageBookings` | userId (al crear) y, por línea, resourceId, day, start, end | `Livewire/ManageBookingsTest` "validates every field…" |
 | Informe de ocupación | `Reports\OccupancyReportRequest` | from, to, space | `Reports/OccupancyReportTest` "rejects an invalid period…" |
 | Alta y edición de espacio | `Livewire\ManageSpaces` | name, description, location, noticeHours (+ opensAt, closesAt, managerId al crear) | `Livewire/ManageSpacesTest` "rejects invalid data…" |
 | Apertura y gestión de incidencia | `Livewire\ManageIncidents` | title, description (+ resourceId al abrir, status al gestionar) | `Livewire/ManageIncidentsTest` "rejects invalid data…" |

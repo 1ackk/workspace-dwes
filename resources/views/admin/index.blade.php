@@ -7,6 +7,8 @@
         <a href="{{ route('manager.spaces.index') }}" class="font-medium underline">{{ __('Espacios') }}</a>
         <a href="{{ route('reports.occupancy') }}" class="font-medium underline">{{ __('Informe de ocupación (PDF)') }}</a>
         <a href="{{ route('manager.resources.index') }}" class="font-medium underline">{{ __('Recursos') }}</a>
+        <a href="{{ route('bookings.index') }}" class="font-medium underline">{{ __('Gestión de reservas') }}</a>
+        <a href="{{ route('users.index') }}" class="font-medium underline">{{ __('Usuarios y roles') }}</a>
 
         <section class="flex flex-col gap-3">
             <h2 class="text-lg font-semibold">{{ __('Mantenimiento') }}</h2>

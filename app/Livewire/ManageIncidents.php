@@ -4,9 +4,9 @@ namespace App\Livewire;
 
 use App\Enums\IncidentStatus;
 use App\Enums\RoleName;
+use App\Livewire\Concerns\WithCurrentUser;
 use App\Models\Incident;
 use App\Models\Resource;
-use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,7 +35,7 @@ use Livewire\WithPagination;
 #[Title('Incidencias')]
 class ManageIncidents extends Component
 {
-    use WithPagination;
+    use WithCurrentUser, WithPagination;
 
     public const PER_PAGE = 10;
 
@@ -255,7 +255,7 @@ class ManageIncidents extends Component
     {
         return view('livewire.manage-incidents', [
             'statuses' => $this->statusOptions(IncidentStatus::cases()),
-            'resources' => $this->showForm && $this->editingId === null ? $this->resourceOptions() : [],
+            'resources' => $this->showForm && $this->editingId === null ? Resource::activeOptions() : [],
             'nextStatuses' => $this->editingId !== null ? $this->editableStatuses() : [],
         ]);
     }
@@ -336,23 +336,6 @@ class ManageIncidents extends Component
     }
 
     /**
-     * Recursos activos con su espacio: "Planta Baja · Sala 1".
-     *
-     * @return array<int, string>
-     */
-    private function resourceOptions(): array
-    {
-        return Resource::query()
-            ->active()
-            ->with('space')
-            ->orderBy('space_id')
-            ->orderBy('name')
-            ->get()
-            ->mapWithKeys(fn (Resource $resource) => [$resource->id => $resource->space->name.' · '.$resource->name])
-            ->all();
-    }
-
-    /**
      * Auditoría de validación (sprint 6, parte 7): se valida lo mismo que se guarda. Livewire no pasa
      * por el middleware TrimStrings, así que sin esto "   Mal  " cumpliría min:5 y se guardaría "Mal".
      */
@@ -360,14 +343,6 @@ class ManageIncidents extends Component
     {
         $this->title = trim($this->title);
         $this->description = trim($this->description);
-    }
-
-    private function user(): User
-    {
-        $user = auth()->user();
-        abort_unless($user instanceof User, 403);
-
-        return $user;
     }
 
     private function resetForm(): void

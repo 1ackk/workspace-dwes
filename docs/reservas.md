@@ -123,6 +123,24 @@ El reparto de responsabilidades evita tener dos reglas:
 
 Si el scope dice que no, el servicio solo averigua el motivo para explicarlo. No vuelve a decidir.
 
+## Cambiar una reserva
+
+`reschedule(Booking $booking, array $slots): Booking` sustituye los recursos y el horario (lo usa el CRUD de
+reservas, `BookingPolicy::update`). Aplica a las franjas nuevas las mismas reglas que al crear, recalcula el
+precio y cambia las filas de la pivote en una transacción: o se cambia todo o nada.
+
+- **Cuándo:** mientras el scope `cancellable` diga que sí y no esté facturada. Con la misma regla que la
+  cancelación, cambiar el día no sirve para saltarse la antelación mínima.
+- **Bloqueos:** primero la fila de la reserva y después los recursos, por id. Las dos son las primeras
+  lecturas de la transacción, por el mismo motivo que al crear.
+- **No choca consigo misma:** `Resource::available($inicio, $fin, $ignorar)` descarta la propia reserva.
+- Conserva el estado y la retención, y reinicia el recordatorio para que salga con la fecha nueva.
+
+## Borrar una reserva
+
+`delete(Booking $booking): void` es un borrado lógico para quitar del listado reservas **canceladas o
+caducadas** que no estén en una factura (`BookingPolicy::delete`, solo el administrador).
+
 ## Excepciones
 
 Todas heredan de `App\Exceptions\BookingException` y su mensaje se puede mostrar al usuario.
@@ -134,6 +152,8 @@ Todas heredan de `App\Exceptions\BookingException` y su mensaje se puede mostrar
 | `SlotUnavailableException` | La franja ya está ocupada; guarda la franja en `$slot` |
 | `BookingNotCancellableException` | Ya cancelada, caducada, completada o fuera de plazo |
 | `BookingNotConfirmableException` | Ya confirmada, cancelada, caducada, completada, retención vencida o reserva borrada |
+| `BookingNotEditableException` | Ya facturada, o no se podría cancelar (incluye el motivo) |
+| `BookingNotDeletableException` | No está cancelada ni caducada, o está en una factura |
 
 ## Prueba de concurrencia
 

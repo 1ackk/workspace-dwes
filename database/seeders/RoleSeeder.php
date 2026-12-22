@@ -17,7 +17,7 @@ class RoleSeeder extends Seeder
     public const array PERMISSIONS = [
         'spaces.view-any', 'spaces.create', 'spaces.update', 'spaces.delete',
         'resources.view-any', 'resources.create', 'resources.update', 'resources.delete',
-        'bookings.view-any', 'bookings.view', 'bookings.create', 'bookings.confirm', 'bookings.cancel',
+        'bookings.view-any', 'bookings.view', 'bookings.create', 'bookings.update', 'bookings.confirm', 'bookings.cancel', 'bookings.delete',
         'incidents.view-any', 'incidents.view', 'incidents.create', 'incidents.update', 'incidents.respond', 'incidents.delete',
         'invoices.view-any', 'invoices.view', 'invoices.create', 'invoices.void',
         'payments.view-any', 'payments.view', 'payments.create',
@@ -40,7 +40,7 @@ class RoleSeeder extends Seeder
         RoleName::Reception->value => [
             'spaces.view-any',
             'resources.view-any',
-            'bookings.view-any', 'bookings.view', 'bookings.create', 'bookings.confirm', 'bookings.cancel',
+            'bookings.view-any', 'bookings.view', 'bookings.create', 'bookings.update', 'bookings.confirm', 'bookings.cancel',
             'incidents.view-any', 'incidents.view', 'incidents.create', 'incidents.respond',
             'tariffs.view-any',
             'users.view-any',

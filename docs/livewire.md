@@ -1,6 +1,6 @@
 # WorkSpace · Componentes Livewire
 
-**Contador del proyecto (mínimo M10):** 4 de 7 clases Livewire, 2 de 5 CRUD.
+**Contador del proyecto (mínimo M10):** 7 de 7 clases Livewire, 5 de 5 CRUD.
 
 | Clase | Tipo | Ruta | Sprint |
 |---|---|---|---|
@@ -8,6 +8,9 @@
 | `App\Livewire\MyBookings` | No CRUD (listado de solo lectura) | `GET my-bookings` (`my-bookings.index`) | 6 |
 | `App\Livewire\ManageSpaces` | **CRUD** de espacios | `GET manager/spaces` (`manager.spaces.index`) | 6 |
 | `App\Livewire\ManageIncidents` | **CRUD** de incidencias | `GET incidents` (`incidents.index`) | 6 |
+| `App\Livewire\ManageResources` | **CRUD** de recursos | `GET manager/resources` (`manager.resources.index`) | 7 |
+| `App\Livewire\ManageUsers` | **CRUD** de usuarios y roles | `GET users` (`users.index`) | 7 |
+| `App\Livewire\ManageBookings` | **CRUD** de reservas | `GET bookings` (`bookings.index`) | 7 |
 
 Formato: componentes **de clase** (`app/Livewire/*.php` con su vista en `resources/views/livewire/`),
 el más fácil de localizar y de probar con `Livewire::test()`. Livewire 4 los pinta dentro de
@@ -147,6 +150,59 @@ Listar, abrir, gestionar y borrar incidencias en una pantalla. El detalle sigue 
   visibles (404 si no) y se autoriza en cada acción, también al guardar.
 - **Validación en vivo** (`wire:model.blur`), estado de carga al guardar y al filtrar, y `wire:confirm` al
   borrar.
+
+## ManageResources (CRUD de recursos)
+
+Sustituye a `Manager\ResourceController`, `StoreResourceRequest`, `UpdateResourceRequest` y las vistas
+`manager/resources/*`. La importación y exportación en hoja de cálculo (A1) sigue en su controlador.
+
+- **Acceso:** grupo `manager` con `can:viewAny,Resource`. El responsable trabaja con los recursos de sus
+  espacios; el administrador, con todos. Filtros por texto y por espacio, en la URL.
+- **Crear y editar:** `ResourcePolicy::create` y `update` se comprueban al abrir y al guardar. Al formulario
+  se suman la descripción y la casilla "disponible para reservar" (`active`), que antes no se podían cambiar.
+- **Borrar:** solo el administrador, y solo si no tiene reservas ni incidencias. Si las tiene, el mensaje
+  propone desactivarlo: así deja de ofrecerse sin perder la historia.
+
+## ManageUsers (CRUD de usuarios y roles)
+
+- **Acceso:** `can:users.view-any`. Recepción **consulta**; crear, editar, dar de baja y recuperar exigen
+  `users.manage` (administrador), comprobado en cada acción.
+- **Alta y edición:** nombre, correo único, rol (uno de los cinco), idioma y contraseña. Al editar, la
+  contraseña es opcional: vacía no la cambia.
+- **Baja:** borrado lógico (`SoftDeletes`), que se puede deshacer con "Recuperar" en el filtro de bajas.
+- **Lo que no deja hacer:** cambiarse el rol o darse de baja a uno mismo, quitar el rol o dar de baja a un
+  responsable con espacios, y dar de baja a alguien con reservas próximas.
+
+## ManageBookings (CRUD de reservas)
+
+La gestión de reservas del mostrador. Es el único formulario con **varias franjas**: una reserva puede
+incluir varios recursos u horas distintas (la relación n:n con `precio_final` en la pivote).
+
+- **Acceso:** `can:viewAny,Booking`. Recepción y administrador ven todas; el responsable, solo las que
+  incluyen algún recurso de sus espacios (`visibleBookings()`, las reglas de `BookingPolicy::view` como
+  consulta), y sin botones de cambio.
+- **Filtros en la URL:** nombre o correo, día, estado y "solo de hoy en adelante" (marcado por defecto).
+
+| Acción | Quién (`BookingPolicy`) | Cuándo (`BookingService`) |
+|---|---|---|
+| Crear para un usuario | `bookings.create` y `bookings.update`: recepción y administrador | `createPending`: queda **pendiente de pago**; la paga su dueño desde "Mis reservas" en 15 minutos |
+| Cambiar recursos y horario | `update`: recepción y administrador | `reschedule`: mientras se podría cancelar y no esté facturada |
+| Cancelar | `cancel` | `cancel`: con la antelación del espacio; avisa por correo |
+| Borrar del listado | `delete`: administrador | `delete`: solo canceladas o caducadas, y sin factura |
+
+- **El componente no decide el "cuándo"**: llama al servicio y muestra el mensaje de su excepción. Los
+  botones se pintan según `cancellableIds()`, una sola consulta para toda la página.
+- **Validación de cada línea** con reglas `lines.*.campo`. La propiedad se llama `$lines` y no `$slots`
+  porque Livewire ya usa ese nombre por dentro.
+- **Precio orientativo** mientras se rellena, con el mismo `PriceCalculator` que usará el servicio.
+- **Límite conocido:** cambiar una reserva no envía correo (los eventos del proyecto son cinco); la pantalla
+  lo dice para que se avise al usuario.
+
+## Piezas comunes de los CRUD
+
+- `App\Livewire\Concerns\WithCurrentUser`: el usuario con sesión, tipado, o 403.
+- `x-form.textarea`, `x-form.input`, `x-form.select`, `x-form.date` y `x-form.checkbox`: etiqueta, campo y
+  su error.
 
 ## Reparto entre componente y servicios
 

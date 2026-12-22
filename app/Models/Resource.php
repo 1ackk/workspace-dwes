@@ -110,6 +110,23 @@ class Resource extends Model
     }
 
     /**
+     * Recursos que se pueden reservar, con su espacio, para un desplegable: "Planta Baja · Sala 1".
+     *
+     * @return array<int, string>
+     */
+    public static function activeOptions(): array
+    {
+        return self::query()
+            ->active()
+            ->with('space')
+            ->orderBy('space_id')
+            ->orderBy('name')
+            ->get()
+            ->mapWithKeys(fn (self $resource) => [$resource->id => $resource->space->name.' · '.$resource->name])
+            ->all();
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -134,7 +151,7 @@ class Resource extends Model
      * que termina justo cuando empieza otra no se solapa con ella.
      *
      * $ignoreBookingId deja fuera una reserva concreta, para que al modificarla no choque
-     * consigo misma. Hoy solo lo usan los tests; está pensado para editar reservas.
+     * consigo misma (BookingService::reschedule).
      *
      * @param  Builder<self>  $query
      */

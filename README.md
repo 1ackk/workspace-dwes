@@ -36,8 +36,8 @@ disponibilidad y concurrencia, facturación e incidencias.
   reserven a la vez la misma franja, retención de 15 minutos hasta el pago y cancelación con antelación mínima.
 - **Precio por tramos:** tarifa base y recargos de tarde y fin de semana, calculados en céntimos enteros y con la hora
   de Madrid.
-- **Cuatro componentes Livewire:** la pantalla de reserva (`/calendar`), "Mis reservas" con filtros en vivo, y los
-  CRUD de espacios y de incidencias, con validación en vivo y autorización en cada acción.
+- **Siete componentes Livewire:** la pantalla de reserva (`/calendar`), "Mis reservas" con filtros en vivo, y los
+  cinco CRUD (espacios, recursos, usuarios, reservas e incidencias), con validación en vivo y autorización en cada acción.
 - **Informes en PDF** (dompdf): la factura y el informe de ocupación por periodo, de varias páginas con subtotales,
   ranking y desglose por día.
 - **Español e inglés:** archivos de traducción, selector ES/EN y el idioma guardado en el perfil (también en los
@@ -294,7 +294,7 @@ Lo que la aplicación **no** cubre todavía, dicho tal cual:
 | [`docs/reservas.md`](docs/reservas.md) | Disponibilidad, bloqueo, confirmación, cancelación y prueba de concurrencia |
 | [`docs/eventos.md`](docs/eventos.md) | Eventos, listeners, jobs, colas y correos; cómo arrancar el worker |
 | [`docs/facturacion.md`](docs/facturacion.md) | Generar las facturas de un mes: reglas, número, vencimiento y atomicidad |
-| [`docs/livewire.md`](docs/livewire.md) | Los cuatro componentes Livewire: reserva, mis reservas y los CRUD de espacios e incidencias |
+| [`docs/livewire.md`](docs/livewire.md) | Los siete componentes Livewire: reserva, mis reservas y los cinco CRUD |
 | [`docs/informes.md`](docs/informes.md) | Informes en PDF: factura y ocupación por periodo |
 | [`docs/hojas-calculo.md`](docs/hojas-calculo.md) | A1: exportar e importar recursos con una hoja de cálculo (Laravel Excel) |
 | [`docs/validacion.md`](docs/validacion.md) | Auditoría de validación de los formularios y mapa de tests del sprint 6 |

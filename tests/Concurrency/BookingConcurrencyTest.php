@@ -333,6 +333,35 @@ test('two simultaneous cancellations of the same booking: one wins and the other
     }
 });
 
+test('two bookings moved at once to the same free slot: one gets it and the other stays as it was', function () {
+    $target = Resource::factory()->create();
+    $deadlocksBefore = usesInnodb() ? deadlockCount() : 0;
+
+    foreach (range(1, CONCURRENCY_ROUNDS) as $round) {
+        [$start, $end] = concurrencySlot($round);
+
+        $jobs = array_map(function () use ($target, $start, $end): array {
+            $booking = Booking::factory()->confirmed()
+                ->withSlot(Resource::factory()->create(), Carbon::parse($start), Carbon::parse($end))
+                ->create();
+
+            return [...workerJob('reschedule', [$target], $start, $end), 'booking_id' => $booking->id];
+        }, range(1, 2));
+
+        $results = runWorkers($jobs);
+
+        expectNobodyWasLate($results);
+        expect(outcomesOf($results))->toEqual(['rescheduled' => 1, 'unavailable' => 1], json_encode($results))
+            ->and(bookingsOnSlot($target, $start))->toBe(1)
+            // Ninguna se queda sin franja: cada reserva sigue teniendo exactamente una.
+            ->and(DB::table('booking_resource')->whereIn('booking_id', array_column($jobs, 'booking_id'))->count())->toBe(2);
+    }
+
+    if (usesInnodb()) {
+        expect(deadlockCount())->toBe($deadlocksBefore);
+    }
+});
+
 test('two simultaneous confirmations of the same booking: one wins and the event is dispatched once', function () {
     $resource = Resource::factory()->create();
 
