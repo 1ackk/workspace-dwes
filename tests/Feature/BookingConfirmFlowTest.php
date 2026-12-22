@@ -11,7 +11,6 @@ use App\Services\Booking\BookingService;
 use App\Services\Pricing\Slot;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -116,7 +115,7 @@ describe('full flow with the database queue', function () {
         Mail::assertNothingSent();
         expect(DB::table('jobs')->where('queue', 'mail')->count())->toBe(1);
 
-        Artisan::call('queue:work', ['--queue' => 'mail', '--stop-when-empty' => true]);
+        workMailQueue();
 
         expect(DB::table('jobs')->count())->toBe(0)
             ->and(DB::table('failed_jobs')->count())->toBe(0);

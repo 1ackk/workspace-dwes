@@ -3,6 +3,7 @@
 use App\Enums\RoleName;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\View;
 use Tests\TestCase;
 
@@ -67,4 +68,15 @@ function capturePdfData(string $view, Closure $request): array
     $request()->assertOk();
 
     return $data;
+}
+
+/**
+ * Procesa la cola de correo hasta vaciarla, como el worker de `composer dev`.
+ *
+ * Sin límite de memoria (0): el worker se para al pasar de 128 MB para que el sistema lo reinicie, pero
+ * aquí corre dentro del proceso de los tests, que con toda la suite y la cobertura ya los supera.
+ */
+function workMailQueue(): void
+{
+    Artisan::call('queue:work', ['--queue' => 'mail', '--stop-when-empty' => true, '--memory' => 0]);
 }

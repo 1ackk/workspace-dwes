@@ -16,7 +16,6 @@ use App\Services\Pricing\PriceCalculator;
 use App\Services\Pricing\Slot;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
@@ -447,7 +446,7 @@ test('full flow with the database queue: choose, reserve, pay and the mail is se
     Mail::assertNothingSent();
     expect(DB::table('jobs')->where('queue', 'mail')->count())->toBe(1);
 
-    Artisan::call('queue:work', ['--queue' => 'mail', '--stop-when-empty' => true]);
+    workMailQueue();
 
     expect(DB::table('failed_jobs')->count())->toBe(0);
     Mail::assertSent(BookingConfirmedMail::class, fn (BookingConfirmedMail $mail) => $mail->hasTo($this->member->email)
