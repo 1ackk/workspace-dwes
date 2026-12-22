@@ -14,38 +14,10 @@
 <head>
     <meta charset="utf-8">
     <title>{{ __('Informe de ocupación') }}</title>
-    <style>
-        @page { margin: 2.2cm 1.6cm 2cm; }
-        body { font-family: "DejaVu Sans", sans-serif; font-size: 9pt; color: #111827; }
-        header { position: fixed; top: -1.5cm; left: 0; right: 0; font-size: 8pt; color: #6b7280; border-bottom: 1px solid #e5e7eb; }
-        footer { position: fixed; bottom: -1.3cm; left: 0; right: 0; font-size: 8pt; color: #6b7280; text-align: right; }
-        footer .page:after { content: "{{ __('Página') }} " counter(page) " {{ __('de') }} " counter(pages); }
-        h1 { font-size: 18pt; margin: 0 0 4pt; }
-        h2 { font-size: 12pt; margin: 16pt 0 6pt; }
-        .muted { color: #4b5563; }
-        .right { text-align: right; }
-        table { width: 100%; border-collapse: collapse; }
-        thead { display: table-header-group; }
-        tr { page-break-inside: avoid; }
-        th { text-align: left; border-bottom: 1px solid #9ca3af; padding: 3pt 4pt; background: #f3f4f6; }
-        td { border-bottom: 1px solid #e5e7eb; padding: 3pt 4pt; }
-        tr.subtotal td { font-weight: bold; background: #f9fafb; border-top: 1px solid #9ca3af; }
-        .cards td { width: 25%; border: 1px solid #e5e7eb; padding: 8pt; text-align: center; }
-        .cards .value { font-size: 14pt; font-weight: bold; display: block; }
-        .bar { height: 7pt; background: #e5e7eb; width: 100%; }
-        .bar span { display: block; height: 7pt; background: #374151; }
-        .section { page-break-inside: auto; }
-        .new-page { page-break-before: always; }
-    </style>
+    @include('pdf.partials.report-styles')
 </head>
 <body>
-    <header>
-        {{ config('app.name') }} · {{ __('Informe de ocupación') }} · {{ $report->from->format('d/m/Y') }} – {{ $report->to->format('d/m/Y') }}
-    </header>
-    <footer>
-        <span class="muted" style="float: left;">{{ __('Generado el :date por :name', ['date' => $generatedAt->format('d/m/Y H:i'), 'name' => $user->name]) }}</span>
-        <span class="page"></span>
-    </footer>
+    @include('pdf.partials.report-frame', ['title' => __('Informe de ocupación')])
 
     <h1>{{ __('Informe de ocupación') }}</h1>
     <p class="muted">
@@ -161,7 +133,7 @@
                 @foreach ($report->days as $day)
                     @php($dayPct = $pct($day['booked'], $day['available']))
                     <tr>
-                        <td>{{ $day['day']->translatedFormat('D d/m/Y') }}</td>
+                        <td style="white-space: nowrap;">{{ $day['day']->translatedFormat('D d/m/Y') }}</td>
                         <td class="right">{{ $hours($day['booked']) }}</td>
                         <td class="right">{{ $hours($day['available']) }}</td>
                         <td class="right">{{ $day['available'] > 0 ? $percent($dayPct) : '—' }}</td>

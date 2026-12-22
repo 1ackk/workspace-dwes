@@ -2,7 +2,7 @@
 
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
-use App\Http\Requests\Reports\OccupancyReportRequest;
+use App\Http\Requests\Reports\PeriodReportRequest;
 use App\Livewire\BookingCalendar;
 use App\Livewire\ManageBookings;
 use App\Livewire\ManageIncidents;
@@ -113,7 +113,7 @@ test('every rule of every form with more than two fields has its own message', f
     'login' => [LoginRequest::class, []],
     'alta de recurso' => [ManageResources::class, []],
     'edición de recurso' => [ManageResources::class, ['editingId' => 1]],
-    'informe de ocupación' => [OccupancyReportRequest::class, []],
+    'informes por periodo' => [PeriodReportRequest::class, []],
     'alta de espacio' => [ManageSpaces::class, []],
     'edición de espacio' => [ManageSpaces::class, ['editingId' => 1]],
     'apertura de incidencia' => [ManageIncidents::class, []],
@@ -143,7 +143,7 @@ test('every message of a form belongs to a rule that exists', function (string $
     'registro' => [RegisterRequest::class, []],
     'login' => [LoginRequest::class, []],
     'alta de recurso' => [ManageResources::class, []],
-    'informe de ocupación' => [OccupancyReportRequest::class, []],
+    'informes por periodo' => [PeriodReportRequest::class, []],
     'alta de espacio' => [ManageSpaces::class, []],
     'alta de usuario' => [ManageUsers::class, []],
     'edición de usuario' => [ManageUsers::class, ['editingId' => 1]],
@@ -156,7 +156,7 @@ test('every message of a form belongs to a rule that exists', function (string $
 test('every form of the application with more than two fields is in the audit', function () {
     $audited = [
         RegisterRequest::class, LoginRequest::class, ManageResources::class,
-        OccupancyReportRequest::class, ManageSpaces::class, ManageIncidents::class, ManageUsers::class, ManageBookings::class, BookingCalendar::class, MyBookings::class,
+        PeriodReportRequest::class, ManageSpaces::class, ManageIncidents::class, ManageUsers::class, ManageBookings::class, BookingCalendar::class, MyBookings::class,
     ];
 
     $classes = [];

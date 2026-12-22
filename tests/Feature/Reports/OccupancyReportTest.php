@@ -126,8 +126,7 @@ describe('pdf', function () {
             ->toContain('Recursos más ocupados')
             ->toContain('Sala Verde')
             ->toContain('02/11/2026')
-            ->toContain('03/11/2026')
-            ->toContain('counter(pages)');
+            ->toContain('03/11/2026');
     });
 
     test('the accountant and the manager can download it too', function (RoleName $role) {

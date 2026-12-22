@@ -95,6 +95,14 @@ class Booking extends Model
     }
 
     /**
+     * Si tiene confirmación en PDF: ya está pagada, o confirmada y disfrutada.
+     */
+    public function hasConfirmation(): bool
+    {
+        return in_array($this->status, [BookingStatus::Confirmed, BookingStatus::Completed], true);
+    }
+
+    /**
      * @return HasMany<Payment, $this>
      */
     public function payments(): HasMany

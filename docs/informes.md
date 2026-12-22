@@ -1,11 +1,14 @@
 # WorkSpace · Informes en PDF
 
-**Contador del sprint 6:** 2 de 2 PDF: uno sencillo (factura) y uno complejo con datos reales (ocupación por periodo).
+**Contador del proyecto:** 5 de 5 PDF, 3 de ellos complejos con datos reales.
 
 | PDF | Tipo | Ruta | Quién |
 |---|---|---|---|
 | Factura | Sencillo | `GET invoices/{invoice}/pdf` (`invoices.pdf`) | `InvoicePolicy::view`: el dueño, el contable y el administrador |
 | Ocupación por periodo | **Complejo** | `GET reports/occupancy` (formulario) y `GET reports/occupancy/pdf` | `reports.view`: el responsable (sus espacios), el contable y el administrador (todos) |
+| Confirmación de reserva | Sencillo | `GET my-bookings/{booking}/pdf` (`my-bookings.pdf`) | `BookingPolicy::view`, y solo si está confirmada o completada |
+| Incidencias por periodo | **Complejo** | `GET reports/incidents` y `GET reports/incidents/pdf` | `reports.view` y `IncidentPolicy::viewAny`: el responsable (sus espacios) y el administrador (todos) |
+| Resumen de espacios | **Complejo** | `GET reports/summary` y `GET reports/summary/pdf` | Los mismos que el de incidencias |
 
 ## Librería
 
@@ -55,7 +58,7 @@ que dan lo mismo) y añade lo que necesita el documento:
 - **Desglose por día:** una fila por día del periodo con las horas reservadas y disponibles de todos los
   recursos. Cada franja cuenta solo por la parte que cae en ese día.
 - **Maquetación de varias páginas:** cabecera y pie fijos en cada página (`position: fixed`), "Página N de M"
-  con `counter(page)` y `counter(pages)`, la cabecera de las tablas se repite al saltar de página
+  (ver [Piezas comunes](#piezas-comunes-de-los-informes)), la cabecera de las tablas se repite al saltar de página
   (`thead { display: table-header-group; }`), las filas no se parten (`page-break-inside: avoid`) y el desglose
   por día empieza en página nueva.
 
@@ -68,7 +71,7 @@ responsable, solo los suyos. Se aplica dos veces: en la consulta del informe y e
 elegido (`Rule::in` con esos ids), así que un responsable que mande el id de un espacio ajeno recibe el error "No
 puedes consultar ese espacio." y, aunque se saltara la validación, el informe saldría vacío.
 
-**Validación** (`App\Http\Requests\Reports\OccupancyReportRequest`, mensajes en español): las dos fechas
+**Validación** (`App\Http\Requests\Reports\PeriodReportRequest`, común a los tres informes, mensajes en español): las dos fechas
 obligatorias y reales (`date_format:Y-m-d`), el final no anterior al inicio y como mucho **92 días**
 (`OccupancyReport::MAX_DAYS`, comprobado en `after()`), porque el desglose diario tiene una fila por día. Con un
 error vuelve al formulario.
@@ -77,3 +80,57 @@ error vuelve al formulario.
 de reservas de verdad (incluidas una cancelada y una fuera del periodo, que no cuentan); el responsable solo
 ve sus espacios; coincide con `occupancy:report`; el PDF es un PDF; la vista lleva cada bloque; validación y
 accesos por rol.
+
+## Confirmación de reserva (PDF sencillo)
+
+Botón "Descargar confirmación (PDF)" en el detalle de la reserva. Descarga `reserva-12.pdf`: quién reserva, los
+recursos con su espacio, ubicación, horario y precio, el total y hasta cuándo se puede cancelar.
+
+- La genera `MyBookingController::pdf` con la misma autorización que el detalle (`BookingPolicy::view`).
+- Solo existe si la reserva está confirmada o completada (`Booking::hasConfirmation()`); si no, vuelve al
+  detalle con un mensaje.
+- El límite de cancelación es el más estricto de sus franjas, la misma regla que `Booking::cancellable`.
+- **Tests:** `tests/Feature/MyBookingPdfTest.php`.
+
+## Incidencias por periodo (PDF complejo)
+
+`App\Services\Incidents\IncidentReport::build()` reúne las incidencias **abiertas en el periodo**, con su
+estado actual:
+
+- **Resumen y barras por estado**, y tiempo medio de resolución (de `created_at` a `resolved_at`). Una
+  incidencia cerrada sin pasar por "Resuelta" no tiene ese dato y no entra en la media.
+- **Pendientes más antiguas:** las que siguen abiertas o en curso, también las anteriores al periodo. Salen 10
+  como mucho y se indica el total.
+- **Ranking** de recursos, tabla **por espacio y recurso** con subtotales y total, y el **detalle** de cada
+  incidencia en página nueva.
+
+`IncidentStats` es el recuento de un grupo: el mismo cálculo para el total, un espacio y un recurso.
+
+## Resumen de espacios (PDF complejo)
+
+`App\Services\Summary\SpaceSummary::build()` junta ocupación, ingresos e incidencias de cada espacio y los
+compara con el **periodo anterior**, de los mismos días. Tiene una portada con los totales y una página por
+espacio.
+
+- **No repite cálculos:** usa `OccupancyReport` e `IncidentReport`.
+- **Ingresos:** suma `precio_final` de las franjas confirmadas o completadas que empiezan en el periodo. No usa
+  `bookings.total` porque una reserva puede tener recursos de otro responsable. Se suman céntimos enteros.
+- **Facturado:** la parte de esos ingresos cuya reserva ya está en una factura.
+- Una reserva con recursos de dos espacios cuenta en los dos, pero una sola vez en el total.
+
+El contable no entra en estos dos informes: llevan incidencias, y su rol no las ve.
+
+## Piezas comunes de los informes
+
+- `Reports\ReportController`: el formulario (`reports/period.blade.php`) y la descarga. Cada informe solo dice su
+  título, su servicio y su vista.
+- `PeriodReportRequest`: periodo de 92 días como máximo y espacio permitido. Si algo falla, vuelve al formulario
+  de ese informe.
+- `pdf/partials/`: estilos, cabecera y pie, y la tabla de comparación.
+- **"Página N de M"** se escribe con `page_text()` después de `render()`: dompdf no conoce `counter(pages)` y
+  hasta el sprint 7 ponía "de 0".
+- **Sin `float` en el pie fijo:** en dompdf descolocaba el contenido y un informe de 4 páginas salía en 20. Lo
+  vigila un test que cuenta las páginas.
+
+**Tests** en `tests/Feature/Reports/`: `IncidentReportTest`, `SummaryReportTest` y `ReportAccessTest` (formulario,
+validación, acceso y número de páginas). `capturePdfData()` recupera los datos reales con los que se pinta el PDF.

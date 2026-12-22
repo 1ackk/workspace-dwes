@@ -63,6 +63,10 @@
             </tbody>
         </table>
 
+        @if ($booking->hasConfirmation())
+            <a href="{{ route('my-bookings.pdf', $booking) }}" class="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 sm:self-start">{{ __('Descargar confirmación (PDF)') }}</a>
+        @endif
+
         <a href="{{ route('my-bookings.index') }}" class="text-sm underline">{{ __('Volver a mis reservas') }}</a>
     </div>
 </x-layouts::app>

@@ -3,6 +3,7 @@
 use App\Enums\RoleName;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\View;
 use Tests\TestCase;
 
 /*
@@ -48,4 +49,22 @@ function userWithRole(RoleName $role): User
 function withoutEngineSyntax(string $sql): string
 {
     return (string) preg_replace('/ for update$/', '', str_replace(['`', '"'], '', $sql));
+}
+
+/**
+ * Hace la petición de un PDF y devuelve los datos con los que el controlador pintó la vista. Dentro
+ * del PDF el texto va comprimido; así se comprueba el contenido con los datos de verdad.
+ *
+ * @return array<string, mixed>
+ */
+function capturePdfData(string $view, Closure $request): array
+{
+    $data = [];
+    View::composer($view, function (Illuminate\View\View $view) use (&$data): void {
+        $data = $view->getData();
+    });
+
+    $request()->assertOk();
+
+    return $data;
 }

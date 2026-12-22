@@ -64,10 +64,13 @@ test('7 Livewire classes, 5 of them CRUD', function () {
         ->and(array_map('basename', filesContaining('Livewire', 'public function delete(')))->toBe(['ManageBookings.php', 'ManageIncidents.php', 'ManageResources.php', 'ManageSpaces.php', 'ManageUsers.php']);
 });
 
-test('2 PDF documents: the invoice (simple) and the occupancy report (complex)', function () {
-    expect(array_map('basename', glob(resource_path('views/pdf/*.blade.php')) ?: []))->toBe(['invoice.blade.php', 'occupancy.blade.php'])
-        ->and(filesContaining('Http/Controllers', 'Pdf::loadView('))->toHaveCount(1)
-        ->and(filesContaining('Http/Controllers/Reports', 'Pdf::loadView('))->toHaveCount(1);
+test('5 PDF documents: 2 simple (invoice and booking confirmation) and 3 complex reports', function () {
+    expect(array_map('basename', glob(resource_path('views/pdf/*.blade.php')) ?: []))
+        ->toBe(['booking.blade.php', 'incidents.blade.php', 'invoice.blade.php', 'occupancy.blade.php', 'summary.blade.php'])
+        // Los sencillos los pinta el controlador del propio registro; los complejos, un informe.
+        ->and(array_map('basename', filesContaining('Http/Controllers', 'Pdf::loadView(\'')))->toEqualCanonicalizing(['InvoiceController.php', 'MyBookingController.php'])
+        ->and(array_map('basename', filesContaining('Http/Controllers/Reports', 'extends ReportController')))
+        ->toBe(['IncidentReportController.php', 'OccupancyReportController.php', 'SummaryReportController.php']);
 });
 
 test('bilingual: Spanish and English, with Spanish as the fallback', function () {
