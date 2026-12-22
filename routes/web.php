@@ -16,6 +16,7 @@ use App\Livewire\BookingCalendar;
 use App\Livewire\ManageIncidents;
 use App\Livewire\ManageResources;
 use App\Livewire\ManageSpaces;
+use App\Livewire\ManageUsers;
 use App\Livewire\MyBookings;
 use App\Models\Booking;
 use App\Models\Incident;
@@ -71,6 +72,12 @@ Route::middleware('auth')->group(function () {
     Route::livewire('incidents', ManageIncidents::class)
         ->middleware('can:create,'.Incident::class)
         ->name('incidents.index');
+
+    // Usuarios y roles (Livewire, CRUD): consulta quien tiene users.view-any (recepción y
+    // administrador); los cambios piden users.manage en cada acción (administrador)
+    Route::livewire('users', ManageUsers::class)
+        ->middleware('can:users.view-any')
+        ->name('users.index');
 
     // Detalle de una incidencia: IncidentPolicy decide con Gate::authorize en el controlador
     Route::get('incidents/{incident}', [IncidentController::class, 'show'])->name('incidents.show');
