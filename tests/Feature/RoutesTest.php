@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 /**
  * Solo las rutas de routes/web.php: sus controladores y las de Route::view(). Las páginas Livewire
- * (calendar, my-bookings) no entran: tienen sus propios tests.
+ * (calendar, my-bookings, los CRUD…) no entran: tienen sus propios tests.
  *
  * @return list<RoutingRoute>
  */
@@ -26,7 +26,7 @@ function applicationRoutes(): array
 test('selects only the routes of the application', function () {
     $uris = array_map(fn (RoutingRoute $route) => $route->uri(), applicationRoutes());
 
-    expect($uris)->toContain('/', 'login', 'dashboard', 'my-bookings/{booking}', 'manager/resources')
+    expect($uris)->toContain('/', 'login', 'dashboard', 'my-bookings/{booking}', 'manager/resources/export')
         ->not->toContain('up');
 
     foreach ($uris as $uri) {

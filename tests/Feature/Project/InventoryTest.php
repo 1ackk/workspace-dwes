@@ -59,9 +59,9 @@ test('7 scopes', function () {
     expect($scopes)->toBe(7);
 });
 
-test('4 Livewire classes, 2 of them CRUD', function () {
-    expect(array_map('basename', phpFilesIn('Livewire')))->toBe(['BookingCalendar.php', 'ManageIncidents.php', 'ManageSpaces.php', 'MyBookings.php'])
-        ->and(array_map('basename', filesContaining('Livewire', 'public function delete(')))->toBe(['ManageIncidents.php', 'ManageSpaces.php']);
+test('5 Livewire classes, 3 of them CRUD', function () {
+    expect(array_map('basename', phpFilesIn('Livewire')))->toBe(['BookingCalendar.php', 'ManageIncidents.php', 'ManageResources.php', 'ManageSpaces.php', 'MyBookings.php'])
+        ->and(array_map('basename', filesContaining('Livewire', 'public function delete(')))->toBe(['ManageIncidents.php', 'ManageResources.php', 'ManageSpaces.php']);
 });
 
 test('2 PDF documents: the invoice (simple) and the occupancy report (complex)', function () {

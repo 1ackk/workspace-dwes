@@ -24,20 +24,7 @@
 
             <x-form.input name="name" :label="__('Nombre')" wire:model.blur="name" required />
 
-            <div class="flex flex-col gap-1">
-                <x-form.label for="description" :value="__('Descripción')" />
-                <textarea
-                    id="description"
-                    name="description"
-                    rows="3"
-                    wire:model.blur="description"
-                    @error('description') aria-invalid="true" aria-describedby="description-error" @enderror
-                    class="rounded-md border border-gray-300 px-3 py-2 text-sm aria-invalid:border-red-600"
-                ></textarea>
-                @error('description')
-                    <p id="description-error" class="text-sm text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
+            <x-form.textarea name="description" :label="__('Descripción')" :rows="3" wire:model.blur="description" />
 
             <x-form.input name="location" :label="__('Ubicación')" wire:model.blur="location" required />
             <x-form.input name="noticeHours" type="number" min="0" :label="__('Antelación mínima para cancelar (horas)')" wire:model.blur="noticeHours" required />

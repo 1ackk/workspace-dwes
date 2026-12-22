@@ -2,11 +2,10 @@
 
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
-use App\Http\Requests\Manager\StoreResourceRequest;
-use App\Http\Requests\Manager\UpdateResourceRequest;
 use App\Http\Requests\Reports\OccupancyReportRequest;
 use App\Livewire\BookingCalendar;
 use App\Livewire\ManageIncidents;
+use App\Livewire\ManageResources;
 use App\Livewire\ManageSpaces;
 use App\Livewire\MyBookings;
 use App\Models\User;
@@ -110,8 +109,8 @@ test('every rule of every form with more than two fields has its own message', f
 })->with([
     'registro' => [RegisterRequest::class, []],
     'login' => [LoginRequest::class, []],
-    'alta de recurso' => [StoreResourceRequest::class, []],
-    'edición de recurso' => [UpdateResourceRequest::class, []],
+    'alta de recurso' => [ManageResources::class, []],
+    'edición de recurso' => [ManageResources::class, ['editingId' => 1]],
     'informe de ocupación' => [OccupancyReportRequest::class, []],
     'alta de espacio' => [ManageSpaces::class, []],
     'edición de espacio' => [ManageSpaces::class, ['editingId' => 1]],
@@ -137,7 +136,7 @@ test('every message of a form belongs to a rule that exists', function (string $
 })->with([
     'registro' => [RegisterRequest::class, []],
     'login' => [LoginRequest::class, []],
-    'alta de recurso' => [StoreResourceRequest::class, []],
+    'alta de recurso' => [ManageResources::class, []],
     'informe de ocupación' => [OccupancyReportRequest::class, []],
     'alta de espacio' => [ManageSpaces::class, []],
     'calendario de reservas' => [BookingCalendar::class, []],
@@ -146,7 +145,7 @@ test('every message of a form belongs to a rule that exists', function (string $
 
 test('every form of the application with more than two fields is in the audit', function () {
     $audited = [
-        RegisterRequest::class, LoginRequest::class, StoreResourceRequest::class, UpdateResourceRequest::class,
+        RegisterRequest::class, LoginRequest::class, ManageResources::class,
         OccupancyReportRequest::class, ManageSpaces::class, ManageIncidents::class, BookingCalendar::class, MyBookings::class,
     ];
 

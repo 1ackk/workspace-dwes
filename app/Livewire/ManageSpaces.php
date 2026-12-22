@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\RoleName;
+use App\Livewire\Concerns\WithCurrentUser;
 use App\Models\Space;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -29,6 +30,8 @@ use Livewire\Component;
 #[Title('Espacios')]
 class ManageSpaces extends Component
 {
+    use WithCurrentUser;
+
     /** Una hora "H:i" en punto o y media: las reservas van en bloques de 30 minutos. */
     private const HALF_HOUR = '/^([01]\d|2[0-3]):(00|30)$/';
 
@@ -293,14 +296,6 @@ class ManageSpaces extends Component
     private function findSpace(int $spaceId): Space
     {
         return $this->user()->manageableSpaces()->findOrFail($spaceId);
-    }
-
-    private function user(): User
-    {
-        $user = auth()->user();
-        abort_unless($user instanceof User, 403);
-
-        return $user;
     }
 
     private function resetForm(): void

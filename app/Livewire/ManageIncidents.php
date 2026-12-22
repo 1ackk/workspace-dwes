@@ -4,9 +4,9 @@ namespace App\Livewire;
 
 use App\Enums\IncidentStatus;
 use App\Enums\RoleName;
+use App\Livewire\Concerns\WithCurrentUser;
 use App\Models\Incident;
 use App\Models\Resource;
-use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,7 +35,7 @@ use Livewire\WithPagination;
 #[Title('Incidencias')]
 class ManageIncidents extends Component
 {
-    use WithPagination;
+    use WithCurrentUser, WithPagination;
 
     public const PER_PAGE = 10;
 
@@ -360,14 +360,6 @@ class ManageIncidents extends Component
     {
         $this->title = trim($this->title);
         $this->description = trim($this->description);
-    }
-
-    private function user(): User
-    {
-        $user = auth()->user();
-        abort_unless($user instanceof User, 403);
-
-        return $user;
     }
 
     private function resetForm(): void

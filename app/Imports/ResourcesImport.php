@@ -101,7 +101,7 @@ class ResourcesImport implements SkipsEmptyRows, ToCollection, WithHeadingRow
     }
 
     /**
-     * Reglas de una fila: las mismas que el formulario de recursos (StoreResourceRequest), con el
+     * Reglas de una fila: las mismas que el formulario de recursos (ManageResources), con el
      * espacio por su nombre.
      *
      * @param  list<string>  $spaceNames

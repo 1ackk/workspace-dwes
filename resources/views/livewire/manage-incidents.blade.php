@@ -28,20 +28,7 @@
 
             <x-form.input name="title" :label="__('Título')" wire:model.blur="title" required />
 
-            <div class="flex flex-col gap-1">
-                <x-form.label for="description" :value="__('Qué ha pasado')" />
-                <textarea
-                    id="description"
-                    name="description"
-                    rows="4"
-                    wire:model.blur="description"
-                    @error('description') aria-invalid="true" aria-describedby="description-error" @enderror
-                    class="rounded-md border border-gray-300 px-3 py-2 text-sm aria-invalid:border-red-600"
-                ></textarea>
-                @error('description')
-                    <p id="description-error" class="text-sm text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
+            <x-form.textarea name="description" :label="__('Qué ha pasado')" :rows="4" wire:model.blur="description" />
 
             @if ($editingId !== null)
                 <x-form.select name="status" :label="__('Estado')" :options="$nextStatuses" :placeholder="false" wire:model="status" />

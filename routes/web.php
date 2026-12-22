@@ -9,16 +9,17 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LocaleController;
-use App\Http\Controllers\Manager\ResourceController;
 use App\Http\Controllers\Manager\ResourceSpreadsheetController;
 use App\Http\Controllers\MyBookingController;
 use App\Http\Controllers\Reports\OccupancyReportController;
 use App\Livewire\BookingCalendar;
 use App\Livewire\ManageIncidents;
+use App\Livewire\ManageResources;
 use App\Livewire\ManageSpaces;
 use App\Livewire\MyBookings;
 use App\Models\Booking;
 use App\Models\Incident;
+use App\Models\Resource;
 use App\Models\Space;
 use Illuminate\Support\Facades\Route;
 
@@ -109,17 +110,20 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:'.RoleName::SpaceManager->value)
         ->name('manager.index');
 
-    // Recursos: el grupo filtra por rol y la policy decide por espacio
+    // Gestión de espacios y recursos: el grupo filtra por rol y las policies deciden por espacio
     Route::prefix('manager')
         ->name('manager.')
         ->middleware('role:'.RoleName::SpaceManager->value.'|'.RoleName::Admin->value)
         ->group(function () {
-            // A1: exportar e importar recursos con una hoja de cálculo (antes del resource para que
-            // "export" no se lea como un {resource})
+            // A1: exportar e importar recursos con una hoja de cálculo
             Route::get('resources/export', [ResourceSpreadsheetController::class, 'export'])->name('resources.export');
             Route::post('resources/import', [ResourceSpreadsheetController::class, 'import'])->name('resources.import');
 
-            Route::resource('resources', ResourceController::class)->except(['show', 'destroy']);
+            // Recursos (Livewire, CRUD): para entrar, ResourcePolicy::viewAny; crear, editar y borrar
+            // los autoriza el componente en cada acción
+            Route::livewire('resources', ManageResources::class)
+                ->middleware('can:viewAny,'.Resource::class)
+                ->name('resources.index');
 
             // Espacios (Livewire, CRUD): para entrar, SpacePolicy::viewManagement; crear, editar y
             // borrar los autoriza el componente en cada acción (create, update y delete)
