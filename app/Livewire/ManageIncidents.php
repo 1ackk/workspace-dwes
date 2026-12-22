@@ -255,7 +255,7 @@ class ManageIncidents extends Component
     {
         return view('livewire.manage-incidents', [
             'statuses' => $this->statusOptions(IncidentStatus::cases()),
-            'resources' => $this->showForm && $this->editingId === null ? $this->resourceOptions() : [],
+            'resources' => $this->showForm && $this->editingId === null ? Resource::activeOptions() : [],
             'nextStatuses' => $this->editingId !== null ? $this->editableStatuses() : [],
         ]);
     }
@@ -333,23 +333,6 @@ class ManageIncidents extends Component
         }
 
         return $options;
-    }
-
-    /**
-     * Recursos activos con su espacio: "Planta Baja · Sala 1".
-     *
-     * @return array<int, string>
-     */
-    private function resourceOptions(): array
-    {
-        return Resource::query()
-            ->active()
-            ->with('space')
-            ->orderBy('space_id')
-            ->orderBy('name')
-            ->get()
-            ->mapWithKeys(fn (Resource $resource) => [$resource->id => $resource->space->name.' · '.$resource->name])
-            ->all();
     }
 
     /**

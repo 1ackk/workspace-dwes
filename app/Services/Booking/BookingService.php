@@ -8,12 +8,15 @@ use App\Events\BookingConfirmed;
 use App\Events\BookingExpired;
 use App\Exceptions\BookingNotCancellableException;
 use App\Exceptions\BookingNotConfirmableException;
+use App\Exceptions\BookingNotDeletableException;
+use App\Exceptions\BookingNotEditableException;
 use App\Exceptions\InvalidBookingRequestException;
 use App\Exceptions\SlotUnavailableException;
 use App\Models\Booking;
 use App\Models\BookingResource;
 use App\Models\Resource;
 use App\Models\User;
+use App\Services\Pricing\BookingPrice;
 use App\Services\Pricing\InvalidSlotException;
 use App\Services\Pricing\PriceCalculator;
 use App\Services\Pricing\Slot;
@@ -79,6 +82,80 @@ class BookingService
             event(new BookingCancelled($locked));
 
             return $locked;
+        }, self::TRANSACTION_ATTEMPTS);
+    }
+
+    /**
+     * Cambia los recursos y el horario de una reserva: comprueba las franjas nuevas igual que al
+     * crearla, recalcula el precio y sustituye las filas de la pivote, o no cambia nada.
+     *
+     * Se puede mientras se podría cancelar (scope cancellable) y no esté facturada: así, cambiarla de
+     * día no sirve para saltarse la antelación mínima de cancelación. Mantiene su estado y, si está
+     * pendiente, su retención.
+     *
+     * Orden de los bloqueos: primero la reserva y después los recursos por id. Las dos consultas que
+     * bloquean van antes que ninguna otra por el mismo motivo que en createPending: en MySQL, una
+     * lectura previa fijaría la foto de datos y no veríamos lo que otro proceso acaba de reservar.
+     *
+     * @param  list<Slot>  $slots
+     */
+    public function reschedule(Booking $booking, array $slots): Booking
+    {
+        $slots = array_map($this->inAppTimezone(...), $slots);
+        $this->assertValidRequest($slots);
+
+        return DB::transaction(function () use ($booking, $slots): Booking {
+            $locked = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
+            $slots = $this->lockSlots($slots);
+
+            if ($locked->invoice_id !== null) {
+                throw BookingNotEditableException::invoiced();
+            }
+
+            if (! Booking::query()->whereKey($locked->id)->cancellable()->exists()) {
+                throw BookingNotEditableException::because($this->whyNotCancellable($locked));
+            }
+
+            foreach ($slots as $slot) {
+                $this->assertAvailable($slot, $locked->id);
+            }
+
+            $price = $this->calculator->priceSlots($slots);
+
+            // El recordatorio de la fecha anterior ya no sirve: se vuelve a enviar con la nueva.
+            $locked->forceFill([
+                'date' => $this->firstDay($slots),
+                'total' => $price->decimal(),
+                'reminder_sent_at' => null,
+                'reminder_delivered_at' => null,
+                'reminder_attempts' => 0,
+            ])->save();
+
+            $locked->slots()->delete();
+            $this->attachSlots($locked, $price);
+
+            return $locked->load('resources');
+        }, self::TRANSACTION_ATTEMPTS);
+    }
+
+    /**
+     * Quita del listado una reserva cancelada o caducada (borrado lógico). Las demás ocupan una franja
+     * o son historia, y una facturada forma parte de su factura.
+     */
+    public function delete(Booking $booking): void
+    {
+        DB::transaction(function () use ($booking): void {
+            $locked = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->invoice_id !== null) {
+                throw BookingNotDeletableException::invoiced();
+            }
+
+            if (! in_array($locked->status, [BookingStatus::Cancelled, BookingStatus::Expired], true)) {
+                throw BookingNotDeletableException::stillInUse();
+            }
+
+            $locked->delete();
         }, self::TRANSACTION_ATTEMPTS);
     }
 
@@ -350,8 +427,7 @@ class BookingService
      */
     private function reserve(User $user, array $slots): Booking
     {
-        $resources = $this->lockResources($slots);
-        $slots = array_map(fn (Slot $slot) => $this->withLockedResource($slot, $resources), $slots);
+        $slots = $this->lockSlots($slots);
 
         foreach ($slots as $slot) {
             $this->assertAvailable($slot);
@@ -361,12 +437,29 @@ class BookingService
 
         $booking = Booking::create([
             'user_id' => $user->id,
-            'date' => collect($slots)->min(fn (Slot $slot) => $slot->start->toDateString()),
+            'date' => $this->firstDay($slots),
             'status' => BookingStatus::PendingPayment,
             'expires_at' => now()->addMinutes(config()->integer('booking.hold_minutes')),
             'total' => $price->decimal(),
         ]);
 
+        $this->attachSlots($booking, $price);
+
+        return $booking->load('resources');
+    }
+
+    /**
+     * La fecha de la reserva es el día de su primera franja.
+     *
+     * @param  list<Slot>  $slots
+     */
+    private function firstDay(array $slots): string
+    {
+        return collect($slots)->min(fn (Slot $slot) => $slot->start->toDateString());
+    }
+
+    private function attachSlots(Booking $booking, BookingPrice $price): void
+    {
         foreach ($price->slots as $slotPrice) {
             $booking->resources()->attach($slotPrice->slot->resource->id, [
                 'start_at' => $slotPrice->slot->start,
@@ -374,8 +467,19 @@ class BookingService
                 'precio_final' => $slotPrice->decimal(),
             ]);
         }
+    }
 
-        return $booking->load('resources');
+    /**
+     * Bloquea los recursos y devuelve las franjas con el recurso recién leído y ya validado.
+     *
+     * @param  list<Slot>  $slots
+     * @return list<Slot>
+     */
+    private function lockSlots(array $slots): array
+    {
+        $resources = $this->lockResources($slots);
+
+        return array_map(fn (Slot $slot) => $this->withLockedResource($slot, $resources), $slots);
     }
 
     /**
@@ -425,11 +529,14 @@ class BookingService
             && $slot->end->format('H:i') <= substr($resource->space->closes_at, 0, 5);
     }
 
-    private function assertAvailable(Slot $slot): void
+    /**
+     * $ignoreBookingId es la reserva que se está cambiando: no choca consigo misma.
+     */
+    private function assertAvailable(Slot $slot, ?int $ignoreBookingId = null): void
     {
         $isAvailable = Resource::query()
             ->whereKey($slot->resource->id)
-            ->available($slot->start, $slot->end)
+            ->available($slot->start, $slot->end, $ignoreBookingId)
             ->exists();
 
         if (! $isAvailable) {

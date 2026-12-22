@@ -20,7 +20,7 @@ Una hoja con estas columnas en la primera fila (las mismas en los dos sentidos, 
 | `tarifa_por_hora` | Euros, con hasta 2 decimales | Obligatorio, de 0 a 999999.99 |
 | `activo` | `1` o `0` | Opcional |
 
-Son las reglas del formulario de recursos (`StoreResourceRequest`), con el espacio por su nombre.
+Son las reglas del formulario de recursos (`App\Livewire\ManageResources`), con el espacio por su nombre.
 
 ## Exportar
 

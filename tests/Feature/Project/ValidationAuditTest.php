@@ -4,6 +4,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Reports\OccupancyReportRequest;
 use App\Livewire\BookingCalendar;
+use App\Livewire\ManageBookings;
 use App\Livewire\ManageIncidents;
 use App\Livewire\ManageResources;
 use App\Livewire\ManageSpaces;
@@ -119,6 +120,8 @@ test('every rule of every form with more than two fields has its own message', f
     'gestión de incidencia' => [ManageIncidents::class, ['editingId' => 1]],
     'alta de usuario' => [ManageUsers::class, []],
     'edición de usuario' => [ManageUsers::class, ['editingId' => 1]],
+    'alta de reserva' => [ManageBookings::class, []],
+    'cambio de reserva' => [ManageBookings::class, ['editingId' => 1]],
     'calendario de reservas' => [BookingCalendar::class, []],
     'filtros de mis reservas' => [MyBookings::class, []],
 ]);
@@ -144,6 +147,8 @@ test('every message of a form belongs to a rule that exists', function (string $
     'alta de espacio' => [ManageSpaces::class, []],
     'alta de usuario' => [ManageUsers::class, []],
     'edición de usuario' => [ManageUsers::class, ['editingId' => 1]],
+    'alta de reserva' => [ManageBookings::class, []],
+    'cambio de reserva' => [ManageBookings::class, ['editingId' => 1]],
     'calendario de reservas' => [BookingCalendar::class, []],
     'filtros de mis reservas' => [MyBookings::class, []],
 ]);
@@ -151,7 +156,7 @@ test('every message of a form belongs to a rule that exists', function (string $
 test('every form of the application with more than two fields is in the audit', function () {
     $audited = [
         RegisterRequest::class, LoginRequest::class, ManageResources::class,
-        OccupancyReportRequest::class, ManageSpaces::class, ManageIncidents::class, ManageUsers::class, BookingCalendar::class, MyBookings::class,
+        OccupancyReportRequest::class, ManageSpaces::class, ManageIncidents::class, ManageUsers::class, ManageBookings::class, BookingCalendar::class, MyBookings::class,
     ];
 
     $classes = [];

@@ -108,6 +108,16 @@ function cancelWithService(int $bookingId): string
     return 'cancelled';
 }
 
+/**
+ * @param  list<Slot>  $slots
+ */
+function rescheduleWithService(int $bookingId, array $slots): string
+{
+    app(BookingService::class)->reschedule(Booking::query()->findOrFail($bookingId), $slots);
+
+    return 'rescheduled';
+}
+
 function confirmWithService(int $bookingId): string
 {
     app(BookingService::class)->confirm(Booking::query()->findOrFail($bookingId));
@@ -159,6 +169,7 @@ try {
         'naive' => createNaively($user, $slots),
         'unordered' => lockUnordered($slots),
         'cancel' => cancelWithService($job['booking_id']),
+        'reschedule' => rescheduleWithService($job['booking_id'], $slots),
         'confirm' => confirmWithService($job['booking_id']),
     };
 

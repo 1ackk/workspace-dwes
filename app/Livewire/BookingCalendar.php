@@ -59,7 +59,7 @@ class BookingCalendar extends Component
     public function mount(): void
     {
         $this->day = today()->addDay()->toDateString();
-        $this->resourceId = $this->resourceOptions() === [] ? null : (int) array_key_first($this->resourceOptions());
+        $this->resourceId = array_key_first(Resource::activeOptions());
     }
 
     /**
@@ -294,26 +294,9 @@ class BookingCalendar extends Component
     public function render(): View
     {
         return view('livewire.booking-calendar', [
-            'resources' => $this->resourceOptions(),
+            'resources' => Resource::activeOptions(),
             'pending' => $this->pendingBooking()?->load('resources.space'),
         ]);
-    }
-
-    /**
-     * Recursos activos con su espacio: "Planta Baja · Sala 1".
-     *
-     * @return array<int, string>
-     */
-    private function resourceOptions(): array
-    {
-        return Resource::query()
-            ->active()
-            ->with('space')
-            ->orderBy('space_id')
-            ->orderBy('name')
-            ->get()
-            ->mapWithKeys(fn (Resource $resource) => [$resource->id => $resource->space->name.' · '.$resource->name])
-            ->all();
     }
 
     private function resource(): ?Resource

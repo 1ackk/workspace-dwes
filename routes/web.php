@@ -13,6 +13,7 @@ use App\Http\Controllers\Manager\ResourceSpreadsheetController;
 use App\Http\Controllers\MyBookingController;
 use App\Http\Controllers\Reports\OccupancyReportController;
 use App\Livewire\BookingCalendar;
+use App\Livewire\ManageBookings;
 use App\Livewire\ManageIncidents;
 use App\Livewire\ManageResources;
 use App\Livewire\ManageSpaces;
@@ -72,6 +73,12 @@ Route::middleware('auth')->group(function () {
     Route::livewire('incidents', ManageIncidents::class)
         ->middleware('can:create,'.Incident::class)
         ->name('incidents.index');
+
+    // Gestión de reservas (Livewire, CRUD): entra quien tiene bookings.view-any (recepción,
+    // administrador y responsable, que solo consulta las de sus recursos)
+    Route::livewire('bookings', ManageBookings::class)
+        ->middleware('can:viewAny,'.Booking::class)
+        ->name('bookings.index');
 
     // Usuarios y roles (Livewire, CRUD): consulta quien tiene users.view-any (recepción y
     // administrador); los cambios piden users.manage en cada acción (administrador)

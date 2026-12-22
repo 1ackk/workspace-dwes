@@ -51,6 +51,23 @@ class BookingPolicy
     }
 
     /**
+     * Cambiar recursos u horario (sprint 7, CRUD de reservas): recepción y el administrador. El
+     * dueño cancela y reserva de nuevo. Cuándo se puede lo decide BookingService::reschedule.
+     */
+    public function update(User $user, Booking $booking): bool
+    {
+        return $user->can('bookings.update') && $this->hasFullAccess($user);
+    }
+
+    /**
+     * Quitar del listado (borrado lógico): solo el administrador. Qué reservas, BookingService::delete.
+     */
+    public function delete(User $user, Booking $booking): bool
+    {
+        return $user->can('bookings.delete');
+    }
+
+    /**
      * Los roles sin * en docs/permisos.md: no se limitan a lo suyo.
      */
     private function hasFullAccess(User $user): bool
