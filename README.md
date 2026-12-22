@@ -38,8 +38,8 @@ disponibilidad y concurrencia, facturación e incidencias.
   de Madrid.
 - **Siete componentes Livewire:** la pantalla de reserva (`/calendar`), "Mis reservas" con filtros en vivo, y los
   cinco CRUD (espacios, recursos, usuarios, reservas e incidencias), con validación en vivo y autorización en cada acción.
-- **Informes en PDF** (dompdf): la factura y el informe de ocupación por periodo, de varias páginas con subtotales,
-  ranking y desglose por día.
+- **Cinco PDF** (dompdf): la factura, la confirmación de reserva y tres informes por periodo de varias páginas
+  (ocupación, incidencias y resumen de espacios), con subtotales y comparaciones.
 - **Español e inglés:** archivos de traducción, selector ES/EN y el idioma guardado en el perfil (también en los
   avisos de Telegram).
 - **Hojas de cálculo (A1):** exportar e importar los recursos en xlsx o csv, validando cada fila y sin guardar nada
@@ -295,7 +295,7 @@ Lo que la aplicación **no** cubre todavía, dicho tal cual:
 | [`docs/eventos.md`](docs/eventos.md) | Eventos, listeners, jobs, colas y correos; cómo arrancar el worker |
 | [`docs/facturacion.md`](docs/facturacion.md) | Generar las facturas de un mes: reglas, número, vencimiento y atomicidad |
 | [`docs/livewire.md`](docs/livewire.md) | Los siete componentes Livewire: reserva, mis reservas y los cinco CRUD |
-| [`docs/informes.md`](docs/informes.md) | Informes en PDF: factura y ocupación por periodo |
+| [`docs/informes.md`](docs/informes.md) | Los cinco PDF: factura, confirmación de reserva, ocupación, incidencias y resumen de espacios |
 | [`docs/hojas-calculo.md`](docs/hojas-calculo.md) | A1: exportar e importar recursos con una hoja de cálculo (Laravel Excel) |
 | [`docs/validacion.md`](docs/validacion.md) | Auditoría de validación de los formularios y mapa de tests del sprint 6 |
 | [`docs/idiomas.md`](docs/idiomas.md) | Versión bilingüe: archivos de traducción, selector de idioma y tests |

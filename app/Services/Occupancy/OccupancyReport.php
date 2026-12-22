@@ -27,7 +27,7 @@ readonly class OccupancyReport
     public const MAX_DAYS = 92;
 
     /**
-     * @param  array<int, array<string, mixed>>  $spaces  Por espacio: space (nombre), rows (recurso y ocupación), booked y available.
+     * @param  array<int, array<string, mixed>>  $spaces  Por espacio: id, space (nombre), rows (recurso y ocupación), booked y available.
      * @param  array<int, array<string, mixed>>  $top  Los 5 recursos más ocupados: resource y occupancy.
      * @param  array<int, array<string, mixed>>  $days  Por día: day, booked y available.
      */
@@ -67,7 +67,8 @@ readonly class OccupancyReport
 
         $spaces = $rows
             ->groupBy(fn (array $row) => $row['resource']->space_id)
-            ->map(fn (Collection $group) => [
+            ->map(fn (Collection $group, int $id) => [
+                'id' => $id,
                 'space' => $group->first()['resource']->space->name,
                 'rows' => $group->values()->all(),
                 'booked' => (float) $group->sum(fn (array $row) => $row['occupancy']->bookedHours),

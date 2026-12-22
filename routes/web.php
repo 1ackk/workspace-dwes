@@ -11,7 +11,9 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Manager\ResourceSpreadsheetController;
 use App\Http\Controllers\MyBookingController;
+use App\Http\Controllers\Reports\IncidentReportController;
 use App\Http\Controllers\Reports\OccupancyReportController;
+use App\Http\Controllers\Reports\SummaryReportController;
 use App\Livewire\BookingCalendar;
 use App\Livewire\ManageBookings;
 use App\Livewire\ManageIncidents;
@@ -49,6 +51,7 @@ Route::middleware('auth')->group(function () {
     // Reservas del usuario con sesión (solo lectura). El listado es Livewire (filtros en vivo)
     Route::livewire('my-bookings', MyBookings::class)->name('my-bookings.index');
     Route::get('my-bookings/{booking}', [MyBookingController::class, 'show'])->name('my-bookings.show');
+    Route::get('my-bookings/{booking}/pdf', [MyBookingController::class, 'pdf'])->name('my-bookings.pdf');
 
     // Mi cuenta → Notificaciones (A2): siempre sobre el usuario autenticado, sin id en la ruta
     Route::get('account/notifications', [NotificationSettingsController::class, 'edit'])->name('account.notifications.edit');
@@ -90,10 +93,18 @@ Route::middleware('auth')->group(function () {
     Route::get('incidents/{incident}', [IncidentController::class, 'show'])->name('incidents.show');
 });
 
-// Informe de ocupación en PDF: responsable (sus espacios), contable y administrador (todos)
+// Informes en PDF: el responsable, de sus espacios; el administrador, de todos. El contable saca el de
+// ocupación, pero no los que llevan incidencias, porque no las ve (IncidentPolicy::viewAny)
 Route::middleware(['auth', 'can:reports.view'])->prefix('reports')->name('reports.')->group(function () {
     Route::get('occupancy', [OccupancyReportController::class, 'create'])->name('occupancy');
     Route::get('occupancy/pdf', [OccupancyReportController::class, 'pdf'])->name('occupancy.pdf');
+
+    Route::middleware('can:viewAny,'.Incident::class)->group(function () {
+        Route::get('incidents', [IncidentReportController::class, 'create'])->name('incidents');
+        Route::get('incidents/pdf', [IncidentReportController::class, 'pdf'])->name('incidents.pdf');
+        Route::get('summary', [SummaryReportController::class, 'create'])->name('summary');
+        Route::get('summary/pdf', [SummaryReportController::class, 'pdf'])->name('summary.pdf');
+    });
 });
 
 // Gestión por rol: otro rol recibe un 403 y un invitado va al login

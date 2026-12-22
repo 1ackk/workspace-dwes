@@ -29,7 +29,7 @@ test.
 | Alta y edición de recurso | `Livewire\ManageResources` | spaceId, name, description, type, capacity, hourlyRate, active | `Livewire/ManageResourcesTest` |
 | Alta y edición de usuario | `Livewire\ManageUsers` | name, email, role, locale, password (+ confirmación) | `Livewire/ManageUsersTest` |
 | Alta y cambio de reserva | `Livewire\ManageBookings` | userId (al crear) y, por línea, resourceId, day, start, end | `Livewire/ManageBookingsTest` "validates every field…" |
-| Informe de ocupación | `Reports\OccupancyReportRequest` | from, to, space | `Reports/OccupancyReportTest` "rejects an invalid period…" |
+| Informes por periodo (ocupación, incidencias y resumen) | `Reports\PeriodReportRequest` | from, to, space | `Reports/OccupancyReportTest` "rejects an invalid period…" y `Reports/ReportAccessTest` |
 | Alta y edición de espacio | `Livewire\ManageSpaces` | name, description, location, noticeHours (+ opensAt, closesAt, managerId al crear) | `Livewire/ManageSpacesTest` "rejects invalid data…" |
 | Apertura y gestión de incidencia | `Livewire\ManageIncidents` | title, description (+ resourceId al abrir, status al gestionar) | `Livewire/ManageIncidentsTest` "rejects invalid data…" |
 | Calendario de reservas | `Livewire\BookingCalendar` | resourceId, day, selectionStart, selectionEnd | `Livewire/BookingCalendarTest` "each invalid field shows its message…" |
