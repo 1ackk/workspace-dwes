@@ -5,7 +5,7 @@
 | Clase | Tipo | Ruta | Sprint |
 |---|---|---|---|
 | `App\Livewire\BookingCalendar` | No CRUD (pantalla de reserva) | `GET calendar` (`calendar`) | 5 |
-| `App\Livewire\MyBookings` | No CRUD (listado de solo lectura) | `GET my-bookings` (`my-bookings.index`) | 6 |
+| `App\Livewire\MyBookings` | No CRUD (listado y cancelación) | `GET my-bookings` (`my-bookings.index`) | 6 |
 | `App\Livewire\ManageSpaces` | **CRUD** de espacios | `GET manager/spaces` (`manager.spaces.index`) | 6 |
 | `App\Livewire\ManageIncidents` | **CRUD** de incidencias | `GET incidents` (`incidents.index`) | 6 |
 | `App\Livewire\ManageResources` | **CRUD** de recursos | `GET manager/resources` (`manager.resources.index`) | 7 |
@@ -78,6 +78,9 @@ piezas desaparecen (el detalle y el pago simulado siguen en `MyBookingController
   (`wire:loading.delay`, con `role="status"` para los lectores de pantalla) y el listado anterior se
   atenúa (`wire:loading.class.delay="opacity-50"`). El `.delay` evita el parpadeo cuando la respuesta
   es rápida.
+- **Cancelar (sprint 7):** `cancelBooking()` busca la reserva entre las del usuario (404 si no es suya), autoriza con
+  `BookingPolicy::cancel` y llama a `BookingService::cancel`. El botón solo sale en las que están a tiempo
+  (`cancellableIds()`, una consulta por página).
 - **Listado vacío:** "No hay reservas que mostrar." sin filtros y "No hay reservas que cumplan el
   filtro." con filtros.
 - **Rendimiento:** el listado es una propiedad calculada (`#[Computed]`) que carga `resources` de una

@@ -5,7 +5,9 @@ namespace App\Providers;
 use App\Contracts\MessageChannel;
 use App\Services\Notifications\SimulatedChannel;
 use App\Services\Notifications\TelegramChannel;
+use App\Support\Format;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -43,6 +45,18 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->registerFormatDirectives();
+    }
+
+    /**
+     * Directivas para las vistas: "@money($importe)" y "@number($valor, $decimales)", en el formato
+     * del idioma actual.
+     */
+    protected function registerFormatDirectives(): void
+    {
+        foreach (['money', 'number'] as $method) {
+            Blade::directive($method, fn (string $expression): string => '<?php echo e(\\'.Format::class."::{$method}({$expression})); ?>");
+        }
     }
 
     /**

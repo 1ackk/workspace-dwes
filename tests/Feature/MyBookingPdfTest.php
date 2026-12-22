@@ -58,7 +58,7 @@ test('in English when the user has chosen it', function () {
     $this->owner->update(['locale' => 'en']);
     $data = capturePdfData('pdf.booking', fn () => $this->actingAs($this->owner->fresh())->get(route('my-bookings.pdf', $this->booking)));
 
-    $this->view('pdf.booking', $data)->assertSee('Booking confirmation')->assertSee('It can be cancelled until 08/12/2026 at 09:00.');
+    $this->view('pdf.booking', $data)->assertSee('Booking confirmation')->assertSee('9.00 €')->assertSee('It can be cancelled until 08/12/2026 at 09:00.');
 });
 
 test('a booking without payment has no confirmation', function (BookingStatus $status) {

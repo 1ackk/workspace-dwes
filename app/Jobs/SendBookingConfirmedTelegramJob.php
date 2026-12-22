@@ -7,6 +7,7 @@ use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\BookingResource;
 use App\Services\Notifications\PermanentDeliveryException;
+use App\Support\Format;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
@@ -81,7 +82,7 @@ class SendBookingConfirmedTelegramJob implements ShouldQueue
         return implode("\n", [
             __(':app: reserva confirmada.', ['app' => config('app.name')]),
             ...$lines->all(),
-            __('Total: :total €', ['total' => number_format((float) $this->booking->total, 2, ',', '.')]),
+            __('Total: :total €', ['total' => Format::number($this->booking->total)]),
         ]);
     }
 

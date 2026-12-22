@@ -5,8 +5,8 @@
     dompdf no procesa Tailwind: CSS sencillo en línea y maquetación con tablas.
 --}}
 @php
-    $hours = fn (float $value): string => number_format($value, 2, ',', '.');
-    $percent = fn (float $value): string => number_format($value, 2, ',', '.').' %';
+    $hours = fn (float $value): string => \App\Support\Format::number($value);
+    $percent = fn (float $value): string => \App\Support\Format::number($value).' %';
     $pct = fn (float $booked, float $available): float => \App\Services\Occupancy\OccupancyReport::percentageOf($booked, $available);
 @endphp
 <!DOCTYPE html>

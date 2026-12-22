@@ -40,7 +40,7 @@ disponibilidad y concurrencia, facturación e incidencias.
   cinco CRUD (espacios, recursos, usuarios, reservas e incidencias), con validación en vivo y autorización en cada acción.
 - **Cinco PDF** (dompdf): la factura, la confirmación de reserva y tres informes por periodo de varias páginas
   (ocupación, incidencias y resumen de espacios), con subtotales y comparaciones.
-- **Español e inglés:** archivos de traducción, selector ES/EN y el idioma guardado en el perfil (también en los
+- **Español e inglés** en toda la interfaz: archivos de traducción, selector ES/EN y el idioma guardado en el perfil (también en los
   avisos de Telegram).
 - **Hojas de cálculo (A1):** exportar e importar los recursos en xlsx o csv, validando cada fila y sin guardar nada
   si alguna falla.
@@ -53,7 +53,7 @@ disponibilidad y concurrencia, facturación e incidencias.
   periodo.
 - **Siete comandos Artisan**, cuatro programados con el *scheduler* y tres lanzados también desde la web (paneles de
   mantenimiento y de contabilidad).
-- **Componentes Blade** de formulario y una regla de validación propia.
+- **Componentes Blade** de formulario (input, fecha, select, checkbox, etiqueta y textarea) y una regla de validación propia.
 
 ---
 
@@ -267,8 +267,6 @@ Lo que la aplicación **no** cubre todavía, dicho tal cual:
 - **No hay tope de reservas pendientes de pago por usuario.** Cada una retiene sus franjas 15 minutos; un usuario
   podría encadenar varias retenciones.
 - **El pago es simulado.** No hay pasarela real: el punto de enganche para una (A3) es `BookingService::confirm`.
-- **En la web no se puede cancelar una reserva.** `BookingService::cancel` funciona y está probado (y envía su correo),
-  pero no tiene todavía botón ni ruta: se usa desde Tinker o desde código.
 - **Telegram real no se ha probado contra un bot de verdad**, solo con `Http::fake`. El enlace de la cuenta con el bot es
   manual (no hay webhook de `/start`), y un `429` se reintenta sin leer el `retry_after` de Telegram.
 - **Con la cola `sync`, un fallo transitorio de Telegram no se reintenta:** el listener lo registra con `report()` para
@@ -278,8 +276,8 @@ Lo que la aplicación **no** cubre todavía, dicho tal cual:
   probado solo con `DB::listen` en SQLite).
 - **La pantalla de reserva** crea reservas de un solo recurso, "Descartar" no libera la franja hasta que caduca la
   retención, y la rejilla no se actualiza sola con las reservas de otros usuarios mientras se mira.
-- **Listados que faltan:** un usuario no tiene listado de sus facturas (se llega a cada una por su URL), y el
-  responsable no tiene listado de las reservas de su espacio.
+- **Listado que falta:** un usuario no tiene listado de sus facturas; llega a cada una desde el detalle de su reserva.
+- **Cambiar una reserva no envía correo.** La pantalla de gestión lo avisa.
 - **Telegram solo avisa de la confirmación;** los otros cuatro eventos solo envían correo.
 - **`invoices:generate` no se programa:** se lanza a mano o desde el panel al cerrar un mes.
 
@@ -297,12 +295,14 @@ Lo que la aplicación **no** cubre todavía, dicho tal cual:
 | [`docs/livewire.md`](docs/livewire.md) | Los siete componentes Livewire: reserva, mis reservas y los cinco CRUD |
 | [`docs/informes.md`](docs/informes.md) | Los cinco PDF: factura, confirmación de reserva, ocupación, incidencias y resumen de espacios |
 | [`docs/hojas-calculo.md`](docs/hojas-calculo.md) | A1: exportar e importar recursos con una hoja de cálculo (Laravel Excel) |
-| [`docs/validacion.md`](docs/validacion.md) | Auditoría de validación de los formularios y mapa de tests del sprint 6 |
+| [`docs/validacion.md`](docs/validacion.md) | Auditoría de validación de los formularios y mapa de tests de los sprints 6 y 7 |
 | [`docs/idiomas.md`](docs/idiomas.md) | Versión bilingüe: archivos de traducción, selector de idioma y tests |
 | [`docs/telegram.md`](docs/telegram.md) | A2: avisos por Telegram, canal simulado y cómo configurar un bot real |
 | [`docs/scopes.md`](docs/scopes.md) | Los siete scopes |
 | [`docs/comandos.md`](docs/comandos.md) | Los comandos Artisan y su programación |
 | [`docs/demostracion.md`](docs/demostracion.md) | Guion de demostración del sprint 5, paso a paso |
 | [`docs/sprint-6.md`](docs/sprint-6.md) | Cierre del sprint 6: qué se ha construido, guion de demostración y límites |
+| [`docs/sprint-7.md`](docs/sprint-7.md) | Cierre del sprint 7: qué se ha construido, deuda corregida, guion de demostración y límites |
+| [`docs/componentes.md`](docs/componentes.md) | Los componentes de vista y qué pantalla usa cada uno |
 | [`docs/ci.md`](docs/ci.md) | Integración continua: los checks del CI y la cobertura |
 | [`docs/sprint-4.md`](docs/sprint-4.md) | Resumen del sprint 4 y su guion de demostración (estado de entonces) |

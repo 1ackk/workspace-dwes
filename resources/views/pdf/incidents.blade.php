@@ -4,7 +4,7 @@
     página nueva. Cabecera, pie y estilos comunes, en pdf/partials.
 --}}
 @php
-    $hours = fn (?float $value): string => $value === null ? '—' : number_format($value, 1, ',', '.').' h';
+    $hours = fn (?float $value): string => $value === null ? '—' : \App\Support\Format::number($value, 1).' h';
     $share = fn (int $part, int $total): float => $total === 0 ? 0.0 : round($part / $total * 100, 1);
     $statuses = \App\Enums\IncidentStatus::cases();
 @endphp
@@ -52,7 +52,7 @@
                 <tr>
                     <td>{{ $status->label() }}</td>
                     <td class="right">{{ $report->stats->byStatus[$status->value] }}</td>
-                    <td class="right">{{ number_format($part, 1, ',', '.') }} %</td>
+                    <td class="right">@number($part, 1) %</td>
                     <td><div class="bar"><span style="width: {{ $part }}%;"></span></div></td>
                 </tr>
             @endforeach

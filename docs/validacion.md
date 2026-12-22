@@ -64,12 +64,13 @@ Telegram (`UpdateNotificationSettingsRequest`), generar facturas (`GenerateInvoi
 - **Reglas de contraseña de producción** (`Password::defaults()`: mayúsculas, símbolos, filtraciones)
   usan los mensajes de `lang/es/validation.php`; en desarrollo y tests solo se exigen 8 caracteres.
 
-## Tests del sprint 6 por tipo
+## Tests por tipo (sprints 6 y 7)
 
 | Qué pide el sprint | Dónde |
 |---|---|
-| Componentes CRUD Livewire | `tests/Feature/Livewire/ManageSpacesTest.php`, `ManageIncidentsTest.php` (listar, crear, editar, borrar, validación, permisos); `MyBookingsTest.php` |
+| Componentes CRUD Livewire | `tests/Feature/Livewire/ManageSpacesTest.php`, `ManageResourcesTest.php`, `ManageUsersTest.php`, `ManageBookingsTest.php`, `ManageIncidentsTest.php` (listar, crear, editar, borrar, validación, permisos); `MyBookingsTest.php` |
 | Autorización | `tests/Feature/Policies/*` (las cinco policies, matriz por rol) y los bloques "access"/"denied" de cada pantalla, informe y PDF |
-| PDF | `tests/Feature/InvoiceShowTest.php` (describe "pdf") y `tests/Feature/Reports/OccupancyReportTest.php` |
-| Traducciones | `tests/Feature/LocalizationTest.php` |
+| PDF | `tests/Feature/InvoiceShowTest.php` (describe "pdf") `tests/Feature/MyBookingPdfTest.php` y `tests/Feature/Reports/*` |
+| Traducciones | `tests/Feature/LocalizationTest.php` y `BilingualInterfaceTest.php` |
+| Componentes de vista | `tests/Feature/Project/ViewComponentsTest.php` |
 | Validación | los tests de cada formulario (tabla de arriba) y `tests/Feature/Project/ValidationAuditTest.php` |

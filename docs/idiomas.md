@@ -1,8 +1,8 @@
-# Versión bilingüe (sprint 6)
+# Versión bilingüe (sprints 6 y 7)
 
-La aplicación se puede usar en **español** (por defecto) y en **inglés**. Es la primera versión
-bilingüe: todas las pantallas, los mensajes de validación, los correos, los avisos de Telegram y los
-dos PDF se traducen con los archivos de idioma de Laravel.
+La aplicación se puede usar en **español** (por defecto) y en **inglés**. Se hizo en el
+sprint 6 y en el 7 se completó y se comprobó pantalla a pantalla: todas las pantallas, los mensajes de validación, los correos, los avisos de Telegram y los
+cinco PDF se traducen con los archivos de idioma de Laravel.
 
 ## Cómo está hecho
 
@@ -22,7 +22,7 @@ mismas formas. Hay un test que lo comprueba para cada texto.
 
 | Archivo | Para qué |
 |---|---|
-| `lang/en.json` | Todos los textos de la aplicación en inglés (363) |
+| `lang/en.json` | Todos los textos de la aplicación en inglés (494) |
 | `lang/es/validation.php` | Mensajes de validación de Laravel en español, para las reglas sin mensaje propio, y los nombres de los campos (`email` → "correo electrónico") |
 | `lang/es/auth.php`, `passwords.php`, `pagination.php` | Los demás archivos de Laravel en español |
 | `lang/es.json` | Los textos en inglés de la paginación de Laravel y Livewire ("Showing", "results"…) |
@@ -57,7 +57,17 @@ implementa `HasLocalePreference` (`preferredLocale()`), así que `Mail::to($user
 en el idioma del destinatario sin más código. El aviso de Telegram se construye dentro de
 `$this->withLocale($user->preferredLocale(), …)` (trait `Localizable`, el mismo que usan los Mailables).
 
+**Números e importes:** `App\Support\Format` escribe `1.234,50 €` en español y `1,234.50 €` en inglés. En las vistas
+se usa con las directivas `@money($importe)` y `@number($valor, $decimales)`.
+
 ## Tests
+
+`tests/Feature/BilingualInterfaceTest.php` (sprint 7) comprueba el resultado, no los archivos:
+
+- **Todas las páginas de cada rol**, sacadas de la lista de rutas, sin ningún texto español cuando el usuario ha
+  elegido inglés. Una pantalla nueva entra sola en el test.
+- **Los cinco CRUD con el formulario abierto y con errores**, y los tres informes en PDF.
+- **Ninguna vista tiene un texto escrito fuera de `__()`.**
 
 `tests/Feature/LocalizationTest.php`:
 
@@ -80,8 +90,8 @@ en el idioma del destinatario sin más código. El aviso de Telegram se construy
 3. Si se te olvida el paso 2, el test "every text of the application has its English translation"
    falla y dice en qué archivo está el texto.
 
-## Límites de esta primera versión
+## Límites
 
-- Los números y fechas usan el formato español en los dos idiomas (`1.234,50 €`, `dd/mm/aaaa`).
+- Las fechas van como `dd/mm/aaaa` en los dos idiomas (en inglés, el formato británico).
 - Los nombres que escriben los usuarios (espacios, recursos, incidencias) no se traducen: son datos.
 - La salida de los comandos Artisan usa el idioma por defecto.

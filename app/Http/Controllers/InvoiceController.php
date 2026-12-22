@@ -48,7 +48,8 @@ class InvoiceController extends Controller
             ->selectSub(Invoice::balanceQuery(), 'balance')
             ->value('balance');
 
-        $invoice->load(['user', 'bookings.resources', 'payments']);
+        // El cliente puede estar dado de baja: la factura sigue siendo suya.
+        $invoice->load(['user' => fn ($query) => $query->withTrashed(), 'bookings.resources', 'payments']);
 
         return [
             'invoice' => $invoice,

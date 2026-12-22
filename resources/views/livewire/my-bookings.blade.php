@@ -2,6 +2,14 @@
 <div class="flex flex-col gap-6">
     <h1 class="text-2xl font-semibold">{{ __('Mis reservas') }}</h1>
 
+    @if ($notice)
+        <p role="status" class="text-sm text-green-700">{{ $notice }}</p>
+    @endif
+
+    @if ($problem)
+        <p role="alert" class="text-sm text-red-700">{{ $problem }}</p>
+    @endif
+
     <div class="flex flex-wrap items-end gap-4">
         <x-form.date name="from" :label="__('Desde')" :value="$from" wire:model.live="from" />
         <x-form.date name="to" :label="__('Hasta')" :value="$to" wire:model.live="to" />
@@ -38,9 +46,21 @@
                             <td class="p-3">{{ $booking->date->format('d/m/Y') }}</td>
                             <td class="p-3">{{ $booking->resources->pluck('name')->join(', ') }}</td>
                             <td class="p-3">{{ $booking->status->label() }}</td>
-                            <td class="p-3">{{ number_format((float) $booking->total, 2, ',', '.') }} €</td>
+                            <td class="p-3">@money($booking->total)</td>
                             <td class="p-3">
-                                <a href="{{ route('my-bookings.show', $booking) }}" class="underline">{{ __('Ver detalle') }}</a>
+                                <div class="flex flex-wrap gap-3">
+                                    <a href="{{ route('my-bookings.show', $booking) }}" class="underline">{{ __('Ver detalle') }}</a>
+                                    @if (in_array($booking->id, $this->cancellableIds, true))
+                                        @can('cancel', $booking)
+                                            <button
+                                                type="button"
+                                                wire:click="cancelBooking({{ $booking->id }})"
+                                                wire:confirm="{{ __('¿Cancelar la reserva del :date? No se puede deshacer.', ['date' => $booking->date->format('d/m/Y')]) }}"
+                                                class="cursor-pointer text-red-700 underline"
+                                            >{{ __('Cancelar reserva') }}</button>
+                                        @endcan
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @endforeach

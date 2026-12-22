@@ -57,7 +57,7 @@
                     <td>{{ $resource->space->name }}<br><span class="muted">{{ $resource->space->location }}</span></td>
                     <td>{{ $resource->pivot->start_at->format('d/m/Y') }}</td>
                     <td>{{ $resource->pivot->start_at->format('H:i') }}–{{ $resource->pivot->end_at->format('H:i') }}</td>
-                    <td class="right">{{ number_format((float) $resource->pivot->precio_final, 2, ',', '.') }} €</td>
+                    <td class="right">@money($resource->pivot->precio_final)</td>
                 </tr>
             @endforeach
         </tbody>
@@ -66,7 +66,7 @@
     <table class="summary">
         <tr class="total">
             <td>{{ __('Total') }}</td>
-            <td class="right">{{ number_format((float) $booking->total, 2, ',', '.') }} €</td>
+            <td class="right">@money($booking->total)</td>
         </tr>
     </table>
 

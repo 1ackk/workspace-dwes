@@ -285,3 +285,48 @@ test('a guest goes to the login', function () {
     $this->get(route('my-bookings.index'))->assertRedirect(route('login'));
     $this->get(route('my-bookings.show', $booking))->assertRedirect(route('login'));
 });
+
+describe('cancel', function () {
+    beforeEach(function () {
+        Carbon::setTestNow('2026-11-20 09:00:00');
+        $this->user = userWithRole(RoleName::Member);
+        $this->booking = bookingOf($this->user);
+    });
+
+    test('the owner cancels in time and the slot is free again', function () {
+        Livewire::actingAs($this->user)->test(MyBookings::class)
+            ->assertSeeHtml("cancelBooking({$this->booking->id})")
+            ->call('cancelBooking', $this->booking->id)
+            ->assertSee('Reserva cancelada. Te hemos enviado un correo.')
+            ->assertDontSeeHtml("cancelBooking({$this->booking->id})");
+
+        expect($this->booking->fresh()->status)->toBe(BookingStatus::Cancelled);
+    });
+
+    test('too late: there is no button and the action explains why', function () {
+        Carbon::setTestNow('2026-12-01 09:59:00');
+
+        Livewire::actingAs($this->user)->test(MyBookings::class)
+            ->assertDontSeeHtml("cancelBooking({$this->booking->id})")
+            ->call('cancelBooking', $this->booking->id)
+            ->assertSee('Solo se puede cancelar con');
+
+        expect($this->booking->fresh()->status)->toBe(BookingStatus::Confirmed);
+    });
+
+    test('the booking of another user does not exist here', function () {
+        Livewire::actingAs(userWithRole(RoleName::Member))->test(MyBookings::class)
+            ->call('cancelBooking', $this->booking->id)
+            ->assertNotFound();
+    });
+
+    test('a role without the permission gets no button and a 403', function () {
+        $accountant = userWithRole(RoleName::Accountant);
+        $booking = bookingOf($accountant);
+
+        Livewire::actingAs($accountant)->test(MyBookings::class)
+            ->assertDontSeeHtml("cancelBooking({$booking->id})")
+            ->call('cancelBooking', $booking->id)
+            ->assertForbidden();
+    });
+});

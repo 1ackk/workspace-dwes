@@ -1,6 +1,6 @@
 {{-- Cifras del periodo frente al anterior. Espera $current y $previous (SpaceFigures). --}}
 @php
-    $number = fn (float $value, int $decimals = 2): string => number_format($value, $decimals, ',', '.');
+    $number = fn (float $value, int $decimals = 2): string => \App\Support\Format::number($value, $decimals);
     $signed = fn (float $value, int $decimals, string $unit): string => (round($value, $decimals) > 0 ? '+' : '').$number($value, $decimals).$unit;
     $rows = [
         [__('Horas reservadas'), $current->bookedHours, $previous->bookedHours, 2, ' h'],

@@ -54,7 +54,7 @@
                                     @endif
                                 </td>
                                 <td class="p-3">{{ $invoice->period_start->format('d/m/Y') }} – {{ $invoice->period_end->format('d/m/Y') }}</td>
-                                <td class="p-3">{{ number_format((float) $invoice->amount, 2, ',', '.') }} €</td>
+                                <td class="p-3">@money($invoice->amount)</td>
                                 <td class="p-3">{{ $invoice->status->label() }}</td>
                                 <td class="p-3">{{ $invoice->due_at?->format('d/m/Y') ?? '—' }}</td>
                             </tr>

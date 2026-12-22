@@ -53,7 +53,7 @@
 
             @if ($this->price !== null)
                 <p class="text-sm">
-                    <strong>{{ __('Total') }}: {{ number_format((float) $this->price, 2, ',', '.') }} €</strong>
+                    <strong>{{ __('Total') }}: @money($this->price)</strong>
                     <span class="text-gray-600">{{ __('(orientativo: el precio final lo calcula el sistema al reservar)') }}</span>
                 </p>
             @endif
@@ -111,7 +111,7 @@
                             @endforeach
                         </td>
                         <td class="p-3">{{ $booking->status->label() }}</td>
-                        <td class="p-3">{{ number_format((float) $booking->total, 2, ',', '.') }} €</td>
+                        <td class="p-3">@money($booking->total)</td>
                         <td class="p-3">
                             <div class="flex flex-wrap gap-3">
                                 <a href="{{ route('my-bookings.show', $booking) }}" class="underline">{{ __('Ver detalle') }}</a>

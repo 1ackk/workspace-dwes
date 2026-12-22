@@ -24,10 +24,10 @@
             </dd>
 
             <dt class="font-medium">{{ __('Importe') }}</dt>
-            <dd>{{ number_format((float) $invoice->amount, 2, ',', '.') }} €</dd>
+            <dd>@money($invoice->amount)</dd>
 
             <dt class="font-medium">{{ __('Saldo pendiente') }}</dt>
-            <dd class="font-semibold">{{ number_format((float) $balance, 2, ',', '.') }} €</dd>
+            <dd class="font-semibold">@money($balance)</dd>
         </dl>
 
         <p class="text-sm text-gray-600">{{ __('El saldo pendiente es el total de las reservas no canceladas ni caducadas menos los pagos completados.') }}</p>
@@ -51,7 +51,7 @@
                             <tr class="border-b border-gray-100">
                                 <td class="p-3">{{ $booking->date->format('d/m/Y') }}</td>
                                 <td class="p-3">{{ $booking->status->label() }}</td>
-                                <td class="p-3">{{ number_format((float) $booking->total, 2, ',', '.') }} €</td>
+                                <td class="p-3">@money($booking->total)</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -78,7 +78,7 @@
                             <tr class="border-b border-gray-100">
                                 <td class="p-3">{{ $payment->paid_at?->format('d/m/Y H:i') ?? '—' }}</td>
                                 <td class="p-3">{{ $payment->status->label() }}</td>
-                                <td class="p-3">{{ number_format((float) $payment->amount, 2, ',', '.') }} €</td>
+                                <td class="p-3">@money($payment->amount)</td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -18,7 +18,7 @@
             <dd>{{ $booking->status->label() }}</dd>
 
             <dt class="font-medium">{{ __('Total') }}</dt>
-            <dd>{{ number_format((float) $booking->total, 2, ',', '.') }} €</dd>
+            <dd>@money($booking->total)</dd>
 
             @if ($booking->invoice)
                 @can('view', $booking->invoice)
@@ -57,7 +57,7 @@
                         <td class="p-3">{{ $resource->space->name }}</td>
                         <td class="p-3">{{ $resource->pivot->start_at->format('d/m/Y H:i') }}</td>
                         <td class="p-3">{{ $resource->pivot->end_at->format('d/m/Y H:i') }}</td>
-                        <td class="p-3">{{ number_format((float) $resource->pivot->precio_final, 2, ',', '.') }} €</td>
+                        <td class="p-3">@money($resource->pivot->precio_final)</td>
                     </tr>
                 @endforeach
             </tbody>

@@ -3,8 +3,12 @@
 namespace App\Livewire;
 
 use App\Enums\BookingStatus;
+use App\Exceptions\BookingNotCancellableException;
+use App\Livewire\Concerns\WithCurrentUser;
 use App\Models\Booking;
+use App\Services\Booking\BookingService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -14,7 +18,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 /**
- * "Mis reservas" (sprint 6): el listado de reservas del usuario con sesión, de solo lectura, con
+ * "Mis reservas" (sprint 6): el listado de reservas del usuario con sesión, con
  * filtros que se aplican al momento (desde, hasta y estado) y paginación sin recargar la página.
  *
  * Sustituye a MyBookingController::index y a FilterMyBookingsRequest: las mismas reglas de
@@ -28,7 +32,7 @@ use Livewire\WithPagination;
 #[Title('Mis reservas')]
 class MyBookings extends Component
 {
-    use WithPagination;
+    use WithCurrentUser, WithPagination;
 
     public const PER_PAGE = 10;
 
@@ -40,6 +44,10 @@ class MyBookings extends Component
 
     #[Url(except: '')]
     public string $status = '';
+
+    public ?string $notice = null;
+
+    public ?string $problem = null;
 
     /**
      * Al abrir la página con filtros en la URL se validan igual que si se hubieran escrito.
@@ -96,6 +104,28 @@ class MyBookings extends Component
     }
 
     /**
+     * El usuario cancela su reserva (CU-04). Quién puede lo decide BookingPolicy::cancel; si está a
+     * tiempo, BookingService::cancel, que además avisa por correo.
+     */
+    public function cancelBooking(int $bookingId, BookingService $bookings): void
+    {
+        $booking = $this->user()->bookings()->findOrFail($bookingId);
+        Gate::authorize('cancel', $booking);
+
+        $this->notice = null;
+        $this->problem = null;
+
+        try {
+            $bookings->cancel($booking);
+            $this->notice = __('Reserva cancelada. Te hemos enviado un correo.');
+        } catch (BookingNotCancellableException $exception) {
+            $this->problem = $exception->getMessage();
+        }
+
+        unset($this->bookings, $this->cancellableIds);
+    }
+
+    /**
      * Reservas del usuario con sesión, con los filtros válidos, de la más reciente a la más antigua.
      *
      * @return LengthAwarePaginator<int, Booking>
@@ -105,7 +135,7 @@ class MyBookings extends Component
     {
         $errors = $this->getErrorBag();
 
-        return auth()->user()->bookings()
+        return $this->user()->bookings()
             ->with('resources')
             ->when($this->from !== '' && ! $errors->has('from'), fn ($query) => $query->whereDate('date', '>=', $this->from))
             ->when($this->to !== '' && ! $errors->has('to'), fn ($query) => $query->whereDate('date', '<=', $this->to))
@@ -113,6 +143,19 @@ class MyBookings extends Component
             ->orderByDesc('date')
             ->orderByDesc('id')
             ->paginate(self::PER_PAGE);
+    }
+
+    /**
+     * Cuáles de las reservas de la página se pueden cancelar todavía, con una sola consulta.
+     *
+     * @return list<int>
+     */
+    #[Computed]
+    public function cancellableIds(): array
+    {
+        $ids = collect($this->bookings()->items())->pluck('id');
+
+        return array_values($this->user()->bookings()->whereKey($ids)->cancellable()->pluck('id')->all());
     }
 
     public function hasFilters(): bool

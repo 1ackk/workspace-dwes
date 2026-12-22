@@ -152,3 +152,20 @@ describe('routes by role', function () {
             ->assertOk();
     })->with(RoleName::cases());
 });
+
+test('the dashboard links to the page of the role, and only to that one', function (RoleName $role, ?string $page) {
+    $this->seed(RoleSeeder::class);
+    $response = $this->actingAs(userWithRole($role))->get(route('dashboard'))->assertOk();
+
+    foreach (['admin.index', 'reception.index', 'manager.index', 'accounting.index'] as $candidate) {
+        $candidate === $page
+            ? $response->assertSee('href="'.route($candidate).'"', false)
+            : $response->assertDontSee('href="'.route($candidate).'"', false);
+    }
+})->with([
+    'usuario' => [RoleName::Member, null],
+    'recepción' => [RoleName::Reception, 'reception.index'],
+    'responsable' => [RoleName::SpaceManager, 'manager.index'],
+    'contable' => [RoleName::Accountant, 'accounting.index'],
+    'administrador' => [RoleName::Admin, 'admin.index'],
+]);
