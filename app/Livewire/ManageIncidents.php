@@ -5,12 +5,17 @@ namespace App\Livewire;
 use App\Enums\IncidentStatus;
 use App\Enums\RoleName;
 use App\Livewire\Concerns\WithCurrentUser;
+use App\Livewire\Concerns\WithLiveLocale;
 use App\Models\Incident;
 use App\Models\Resource;
+use App\Rules\RichTextLength;
+use App\Services\Incidents\IncidentAttachments;
+use App\Support\RichText;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -18,6 +23,8 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 /**
@@ -35,7 +42,7 @@ use Livewire\WithPagination;
 #[Title('Incidencias')]
 class ManageIncidents extends Component
 {
-    use WithCurrentUser, WithPagination;
+    use WithCurrentUser, WithFileUploads, WithLiveLocale, WithPagination;
 
     public const PER_PAGE = 10;
 
@@ -56,6 +63,13 @@ class ManageIncidents extends Component
 
     public string $description = '';
 
+    /**
+     * Archivos ya subidos a la carpeta temporal de Livewire (A8); se guardan con la incidencia.
+     *
+     * @var array<int, TemporaryUploadedFile>
+     */
+    public array $uploads = [];
+
     /** Solo al editar: el estado nuevo. */
     public string $status = '';
 
@@ -70,7 +84,9 @@ class ManageIncidents extends Component
     {
         $rules = [
             'title' => ['required', 'string', 'min:5', 'max:255'],
-            'description' => ['required', 'string', 'min:10', 'max:5000'],
+            'description' => ['required', 'string', new RichTextLength(max: 5000, min: 10)],
+            'uploads' => ['array', 'max:'.$this->freeSlots()],
+            'uploads.*' => ['file', 'mimes:'.implode(',', IncidentAttachments::EXTENSIONS), 'max:'.IncidentAttachments::MAX_KILOBYTES],
         ];
 
         if ($this->editingId === null) {
@@ -94,8 +110,11 @@ class ManageIncidents extends Component
             'title.max' => __('El título no puede superar los :max caracteres.'),
             'description.required' => __('Describe qué ha pasado.'),
             'description.string' => __('La descripción no es válida.'),
-            'description.min' => __('La descripción debe tener al menos :min caracteres.'),
-            'description.max' => __('La descripción no puede superar los :max caracteres.'),
+            'uploads.array' => __('Los adjuntos no son válidos.'),
+            'uploads.max' => __('Demasiados archivos: caben :max más.'),
+            'uploads.*.file' => __('El adjunto no es un archivo válido.'),
+            'uploads.*.mimes' => __('Solo se admiten imágenes JPG, PNG o WebP y documentos PDF.'),
+            'uploads.*.max' => __('Cada archivo puede ocupar 5 MB como mucho.'),
             'resourceId.required' => __('Elige el recurso afectado.'),
             'resourceId.integer' => __('El recurso no es válido.'),
             'resourceId.exists' => __('El recurso no existe o no está disponible.'),
@@ -113,6 +132,16 @@ class ManageIncidents extends Component
             $this->resetPage();
 
             return;
+        }
+
+        if (str_starts_with($property, 'uploads')) {
+            $this->validateUploads();
+
+            return;
+        }
+
+        if ($property === 'description') {
+            $this->description = RichText::clean($this->description);
         }
 
         if (array_key_exists($property, $this->rules())) {
@@ -140,7 +169,7 @@ class ManageIncidents extends Component
         $this->resetForm();
         $this->editingId = $incident->id;
         $this->title = $incident->title;
-        $this->description = $incident->description;
+        $this->description = RichText::clean($incident->description);
         $this->status = $incident->status->value;
         $this->showForm = true;
     }
@@ -157,12 +186,13 @@ class ManageIncidents extends Component
 
             // El autor es siempre el usuario con sesión y el estado inicial, "Abierta": no llegan del
             // navegador.
-            $this->user()->incidents()->create([
+            $incident = $this->user()->incidents()->create([
                 'resource_id' => (int) $this->resourceId,
-                'title' => trim($this->title),
-                'description' => trim($this->description),
+                'title' => $this->title,
+                'description' => $this->description,
                 'status' => IncidentStatus::Open,
             ]);
+            IncidentAttachments::add($incident, $this->uploads);
 
             $this->notice = __('Incidencia abierta. El responsable del espacio la verá en su lista.');
             $this->closeForm();
@@ -187,11 +217,12 @@ class ManageIncidents extends Component
         }
 
         $incident->update([
-            'title' => trim($this->title),
-            'description' => trim($this->description),
+            'title' => $this->title,
+            'description' => $this->description,
             'status' => $status,
             'resolved_at' => $this->resolvedAt($incident, $status),
         ]);
+        IncidentAttachments::add($incident, $this->uploads);
 
         $this->notice = __('Incidencia actualizada.');
         $this->closeForm();
@@ -226,6 +257,31 @@ class ManageIncidents extends Component
         $this->notice = __('Incidencia «:title» borrada.', ['title' => $incident->title]);
     }
 
+    /**
+     * Quita un adjunto ya guardado de la incidencia que se está gestionando.
+     */
+    public function removeAttachment(string $file): void
+    {
+        abort_if($this->editingId === null, 404);
+
+        $incident = $this->findIncident($this->editingId);
+        Gate::authorize('update', $incident);
+
+        IncidentAttachments::remove($incident, $file);
+        $this->validateUploads();
+    }
+
+    /**
+     * Livewire llama a este método si la subida falla antes de llegar al componente: casi siempre,
+     * porque el archivo supera los límites de php.ini. Su mensaje no dice qué hacer; este sí.
+     */
+    public function _uploadErrored(string $name, ?string $errorsInJson, bool $isMultiple): void
+    {
+        $this->dispatch('upload:errored', name: $name)->self();
+        $this->resetErrorBag('uploads');
+        $this->addError('uploads', __('No se ha podido subir el archivo. Cada uno puede ocupar 5 MB como mucho.'));
+    }
+
     public function closeForm(): void
     {
         $this->resetForm();
@@ -257,6 +313,7 @@ class ManageIncidents extends Component
             'statuses' => $this->statusOptions(IncidentStatus::cases()),
             'resources' => $this->showForm && $this->editingId === null ? Resource::activeOptions() : [],
             'nextStatuses' => $this->editingId !== null ? $this->editableStatuses() : [],
+            'attachments' => $this->savedAttachments(),
         ]);
     }
 
@@ -342,12 +399,44 @@ class ManageIncidents extends Component
     private function trimText(): void
     {
         $this->title = trim($this->title);
-        $this->description = trim($this->description);
+        $this->description = RichText::clean($this->description);
+    }
+
+    /**
+     * @return list<array{file: string, name: string, size: int, mime: string}>
+     */
+    private function savedAttachments(): array
+    {
+        return $this->editingId === null ? [] : (Incident::query()->find($this->editingId)->attachments ?? []);
+    }
+
+    /**
+     * Cuántos archivos más admite la incidencia.
+     */
+    private function freeSlots(): int
+    {
+        return max(0, IncidentAttachments::MAX_FILES - count($this->savedAttachments()));
+    }
+
+    /**
+     * Valida los archivos en cuanto se sueltan, sin tocar los errores de los demás campos.
+     */
+    private function validateUploads(): void
+    {
+        $otherErrors = array_filter(
+            $this->getErrorBag()->messages(),
+            fn (string $field): bool => ! str_starts_with($field, 'uploads'),
+            ARRAY_FILTER_USE_KEY,
+        );
+        $rules = array_intersect_key($this->rules(), array_flip(['uploads', 'uploads.*']));
+        $validator = Validator::make(['uploads' => $this->uploads], $rules, $this->messages());
+
+        $this->setErrorBag([...$otherErrors, ...$validator->errors()->messages()]);
     }
 
     private function resetForm(): void
     {
-        $this->reset('editingId', 'resourceId', 'title', 'description', 'status');
+        $this->reset('editingId', 'resourceId', 'title', 'description', 'status', 'uploads');
         $this->resetErrorBag();
     }
 }

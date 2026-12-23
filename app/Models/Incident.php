@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\IncidentStatus;
+use App\Services\Incidents\IncidentAttachments;
 use Database\Factories\IncidentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,7 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string $title
  * @property string $description
  * @property IncidentStatus $status
- * @property list<string>|null $attachments
+ * @property list<array{file: string, name: string, size: int, mime: string}>|null $attachments
  * @property Carbon|null $resolved_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -28,6 +29,12 @@ class Incident extends Model
 {
     /** @use HasFactory<IncidentFactory> */
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        // Los adjuntos (A8) no son una tabla: al borrar la incidencia hay que borrar también sus archivos.
+        static::deleted(fn (Incident $incident) => IncidentAttachments::removeAll($incident));
+    }
 
     /**
      * @return array<string, string>

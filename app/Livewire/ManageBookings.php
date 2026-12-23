@@ -6,6 +6,7 @@ use App\Enums\BookingStatus;
 use App\Enums\RoleName;
 use App\Exceptions\BookingException;
 use App\Livewire\Concerns\WithCurrentUser;
+use App\Livewire\Concerns\WithLiveLocale;
 use App\Models\Booking;
 use App\Models\Resource;
 use App\Models\User;
@@ -39,7 +40,7 @@ use Livewire\WithPagination;
 #[Title('Gestión de reservas')]
 class ManageBookings extends Component
 {
-    use WithCurrentUser, WithPagination;
+    use WithCurrentUser, WithLiveLocale, WithPagination;
 
     public const PER_PAGE = 15;
 

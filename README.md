@@ -44,6 +44,9 @@ disponibilidad y concurrencia, facturación e incidencias.
   avisos de Telegram).
 - **Hojas de cálculo (A1):** exportar e importar los recursos en xlsx o csv, validando cada fila y sin guardar nada
   si alguna falla.
+- **Cambio de idioma en vivo (A6):** los textos cambian sin recargar la página ni perder lo escrito en un formulario.
+- **Editor WYSIWYG (A7)** en las descripciones de recursos e incidencias, con el HTML limpio en el servidor.
+- **Adjuntos arrastrando y soltando (A8)** en las incidencias: imágenes y PDF en el disco privado.
 - **Eventos, colas y correos:** 5 eventos con sus listeners y jobs (3 en la cola `mail`) y 5 correos en español:
   reserva confirmada, cancelada, caducada, recordatorio de reserva próxima y factura vencida.
 - **Facturación mensual:** `invoices:generate` crea una factura por usuario con las reservas completadas del mes,
@@ -53,7 +56,7 @@ disponibilidad y concurrencia, facturación e incidencias.
   periodo.
 - **Siete comandos Artisan**, cuatro programados con el *scheduler* y tres lanzados también desde la web (paneles de
   mantenimiento y de contabilidad).
-- **Componentes Blade** de formulario (input, fecha, select, checkbox, etiqueta y textarea) y una regla de validación propia.
+- **Componentes Blade** de formulario (input, fecha, select, checkbox, etiqueta, textarea, editor y zona de archivos) y una regla de validación propia.
 
 ---
 
@@ -63,7 +66,7 @@ disponibilidad y concurrencia, facturación e incidencias.
 |---|---|
 | Backend | PHP 8.3+, Laravel 13, Livewire 4 |
 | Roles y permisos | spatie/laravel-permission |
-| Frontend | Blade, Tailwind CSS 4, Vite |
+| Frontend | Blade, Tailwind CSS 4, Vite, Tiptap (editor, A7) |
 | Base de datos | SQLite (desarrollo y tests); MySQL para la prueba de concurrencia |
 | PDF y hojas de cálculo | barryvdh/laravel-dompdf, maatwebsite/excel (A1) |
 | Idiomas | Archivos de traducción de Laravel (`lang/`), español e inglés |
@@ -295,6 +298,7 @@ Lo que la aplicación **no** cubre todavía, dicho tal cual:
 | [`docs/livewire.md`](docs/livewire.md) | Los siete componentes Livewire: reserva, mis reservas y los cinco CRUD |
 | [`docs/informes.md`](docs/informes.md) | Los cinco PDF: factura, confirmación de reserva, ocupación, incidencias y resumen de espacios |
 | [`docs/hojas-calculo.md`](docs/hojas-calculo.md) | A1: exportar e importar recursos con una hoja de cálculo (Laravel Excel) |
+| [`docs/ampliaciones-sprint-7.md`](docs/ampliaciones-sprint-7.md) | A6, A7 y A8: idioma en vivo, editor WYSIWYG y adjuntos arrastrando y soltando |
 | [`docs/validacion.md`](docs/validacion.md) | Auditoría de validación de los formularios y mapa de tests de los sprints 6 y 7 |
 | [`docs/idiomas.md`](docs/idiomas.md) | Versión bilingüe: archivos de traducción, selector de idioma y tests |
 | [`docs/telegram.md`](docs/telegram.md) | A2: avisos por Telegram, canal simulado y cómo configurar un bot real |

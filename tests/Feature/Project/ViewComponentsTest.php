@@ -26,10 +26,10 @@ function screens(): array
         ->all();
 }
 
-test('the five required components exist, plus the textarea', function () {
+test('the five required components exist, plus the textarea and those of A7 and A8', function () {
     $components = collect(File::files(resource_path('views/components/form')))->map(fn ($file) => $file->getBasename('.blade.php'))->sort()->values()->all();
 
-    expect($components)->toEqualCanonicalizing([...REQUIRED_COMPONENTS, 'textarea']);
+    expect($components)->toEqualCanonicalizing([...REQUIRED_COMPONENTS, 'textarea', 'editor', 'dropzone']);
 });
 
 test('each of them is used in some screen', function (string $component) {
@@ -65,4 +65,5 @@ test('every field has a label linked to it and announces its error', function (s
     '<x-form.select name="campo" label="Campo" :options="[1 => \'Uno\']" />',
     '<x-form.checkbox name="campo" label="Campo" />',
     '<x-form.textarea name="campo" label="Campo" />',
+    '<x-form.dropzone name="campo" label="Campo" />',
 ]);

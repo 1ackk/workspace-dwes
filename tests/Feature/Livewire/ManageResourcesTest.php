@@ -138,7 +138,7 @@ describe('create', function () {
 
         expect($resource->space_id)->toBe($this->space->id)
             ->and($resource->type)->toBe(ResourceType::Room)
-            ->and($resource->description)->toBe('Con pizarra.')
+            ->and($resource->description)->toBe('<p>Con pizarra.</p>')
             ->and($resource->capacity)->toBe(6)
             ->and($resource->hourly_rate)->toBe('12.50')
             ->and($resource->active)->toBeTrue();

@@ -6,3 +6,25 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* Descripciones con formato (A7): Tailwind quita el estilo de listas y títulos. */
+@layer components {
+    .rich-text > * + * {
+        margin-top: 0.5rem;
+    }
+
+    .rich-text h3 {
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .rich-text ul {
+        list-style: disc;
+        padding-left: 1.25rem;
+    }
+
+    .rich-text ol {
+        list-style: decimal;
+        padding-left: 1.25rem;
+    }
+}

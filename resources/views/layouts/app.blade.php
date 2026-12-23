@@ -14,6 +14,7 @@
 
         @fonts
 
+        @livewireStyles
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="flex min-h-screen flex-col bg-gray-50 font-sans text-gray-900 antialiased">
@@ -42,8 +43,9 @@
                         <a href="{{ route('register') }}" class="hover:underline">{{ __('Crear cuenta') }}</a>
                     @endauth
 
-                    {{-- Selector de idioma (sprint 6): un botón por idioma; el actual va marcado. --}}
-                    <form method="POST" action="{{ route('locale.update') }}" class="flex items-center gap-1 border-l border-gray-200 pl-4" aria-label="{{ __('Idioma') }}">
+                    {{-- Selector de idioma: un botón por idioma; el actual va marcado. locale.js lo cambia sin
+                         recargar (A6); sin JavaScript se envía como cualquier formulario. --}}
+                    <form method="POST" action="{{ route('locale.update') }}" data-locale-form class="flex items-center gap-1 border-l border-gray-200 pl-4" aria-label="{{ __('Idioma') }}">
                         @csrf
                         @foreach (config('app.available_locales') as $code => $language)
                             <button type="submit" name="locale" value="{{ $code }}" lang="{{ $code }}" title="{{ $language }}"
@@ -58,5 +60,8 @@
         <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
             {{ $slot }}
         </main>
+
+        {{-- En todas las páginas, también las que no tienen componentes Livewire: locale.js los usa. --}}
+        @livewireScripts
     </body>
 </html>

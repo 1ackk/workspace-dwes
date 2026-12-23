@@ -17,7 +17,6 @@ use App\Services\Booking\BookingService;
 use App\Services\Notifications\PermanentDeliveryException;
 use App\Services\Notifications\TransientDeliveryException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
@@ -228,7 +227,7 @@ describe('isolation from the mail', function () {
         $this->service->confirm(pendingOf($this->owner));
         expect(DB::table('jobs')->where('queue', 'mail')->count())->toBe(2);
 
-        Artisan::call('queue:work', ['--queue' => 'mail', '--stop-when-empty' => true]);
+        workMailQueue();
 
         Mail::assertSentCount(1);
         // El de Telegram vuelve a la cola para dentro de 10 s (backoff); nada en failed_jobs.
@@ -248,7 +247,7 @@ test('full flow with the database queue and the simulated channel: the worker se
 
     expect(DB::table('jobs')->where('queue', 'mail')->count())->toBe(2);
 
-    Artisan::call('queue:work', ['--queue' => 'mail', '--stop-when-empty' => true]);
+    workMailQueue();
 
     expect(DB::table('jobs')->count())->toBe(0)
         ->and(DB::table('failed_jobs')->count())->toBe(0);

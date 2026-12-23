@@ -118,6 +118,7 @@ test('every page a role can open is in English', function (RoleName $role) {
             && in_array('web', $route->gatherMiddleware(), true)
             && ! str_ends_with($name, '.pdf')
             && ! str_contains($name, 'export')
+            && $name !== 'incidents.attachment'
             && ! str_starts_with($name, 'livewire')
             && ! str_starts_with($name, 'default-livewire')
             && ! str_starts_with($name, 'storage');

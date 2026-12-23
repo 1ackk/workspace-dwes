@@ -4,10 +4,13 @@ namespace App\Livewire;
 
 use App\Enums\ResourceType;
 use App\Livewire\Concerns\WithCurrentUser;
+use App\Livewire\Concerns\WithLiveLocale;
 use App\Models\Resource;
 use App\Models\Space;
 use App\Models\User;
+use App\Rules\RichTextLength;
 use App\Rules\UniqueResourceName;
+use App\Support\RichText;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
@@ -35,7 +38,7 @@ use Livewire\WithPagination;
 #[Title('Recursos')]
 class ManageResources extends Component
 {
-    use WithCurrentUser, WithPagination;
+    use WithCurrentUser, WithLiveLocale, WithPagination;
 
     public const PER_PAGE = 15;
 
@@ -81,7 +84,7 @@ class ManageResources extends Component
             'spaceId' => ['required', 'integer', Rule::in(array_keys($this->spaceOptions()))],
             'name' => ['required', 'string', 'max:255', new UniqueResourceName((int) $this->spaceId, $this->resourceBeingEdited())],
             'type' => ['required', Rule::enum(ResourceType::class)],
-            'description' => ['nullable', 'string', 'max:2000'],
+            'description' => ['nullable', 'string', new RichTextLength(max: 2000)],
             'capacity' => ['required', 'integer', 'min:0', 'max:65535'],
             'hourlyRate' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:999999.99'],
             'active' => ['boolean'],
@@ -103,7 +106,6 @@ class ManageResources extends Component
             'type.required' => __('El tipo es obligatorio.'),
             'type.enum' => __('El tipo no es válido.'),
             'description.string' => __('La descripción no es válida.'),
-            'description.max' => __('La descripción no puede superar los :max caracteres.'),
             'capacity.required' => __('La capacidad es obligatoria.'),
             'capacity.integer' => __('La capacidad debe ser un número entero.'),
             'capacity.min' => __('La capacidad no puede ser negativa.'),
@@ -126,6 +128,10 @@ class ManageResources extends Component
             $this->resetPage();
 
             return;
+        }
+
+        if ($property === 'description') {
+            $this->description = RichText::clean($this->description);
         }
 
         if (array_key_exists($property, $this->rules())) {
@@ -151,7 +157,7 @@ class ManageResources extends Component
         $this->spaceId = (string) $resource->space_id;
         $this->name = $resource->name;
         $this->type = $resource->type->value;
-        $this->description = (string) $resource->description;
+        $this->description = RichText::clean($resource->description);
         $this->capacity = (string) $resource->capacity;
         $this->hourlyRate = $resource->hourly_rate;
         $this->active = $resource->active;
@@ -288,7 +294,7 @@ class ManageResources extends Component
     private function trimText(): void
     {
         $this->name = trim($this->name);
-        $this->description = trim($this->description);
+        $this->description = RichText::clean($this->description);
         $this->capacity = trim($this->capacity);
         $this->hourlyRate = trim($this->hourlyRate);
     }

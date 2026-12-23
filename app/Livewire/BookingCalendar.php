@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Enums\BookingStatus;
 use App\Exceptions\BookingException;
+use App\Livewire\Concerns\WithLiveLocale;
 use App\Models\Booking;
 use App\Models\Resource;
 use App\Services\Booking\AvailabilityGrid;
@@ -12,6 +13,7 @@ use App\Services\Booking\GridCell;
 use App\Services\Pricing\InvalidSlotException;
 use App\Services\Pricing\PriceCalculator;
 use App\Services\Pricing\Slot;
+use App\Support\RichText;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -34,6 +36,8 @@ use Livewire\Component;
 #[Title('Reservar')]
 class BookingCalendar extends Component
 {
+    use WithLiveLocale;
+
     public ?int $resourceId = null;
 
     public string $day = '';
@@ -296,6 +300,7 @@ class BookingCalendar extends Component
         return view('livewire.booking-calendar', [
             'resources' => Resource::activeOptions(),
             'pending' => $this->pendingBooking()?->load('resources.space'),
+            'description' => RichText::clean($this->resource()?->description),
         ]);
     }
 

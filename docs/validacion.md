@@ -11,8 +11,8 @@ test.
 
 - **Cada regla tiene su mensaje**: para cada formulario de la tabla, lee `rules()` y `messages()` y
   comprueba que existe la clave `campo.regla` de cada regla (`max:255` → `name.max`,
-  `Rule::exists` → `resourceId.exists`). Las reglas propias (`UniqueResourceName`, `FinishedMonth`)
-  llevan el mensaje dentro.
+  `Rule::exists` → `resourceId.exists`). Las reglas propias (`UniqueResourceName`, `FinishedMonth`,
+  `RichTextLength`) llevan el mensaje dentro.
 - **No sobra ningún mensaje**: un mensaje sin regla suele ser una regla que se quitó o un campo mal
   escrito.
 - **Ningún formulario se queda fuera**: busca en `app/Http/Requests` y `app/Livewire` las clases con más
@@ -31,7 +31,7 @@ test.
 | Alta y cambio de reserva | `Livewire\ManageBookings` | userId (al crear) y, por línea, resourceId, day, start, end | `Livewire/ManageBookingsTest` "validates every field…" |
 | Informes por periodo (ocupación, incidencias y resumen) | `Reports\PeriodReportRequest` | from, to, space | `Reports/OccupancyReportTest` "rejects an invalid period…" y `Reports/ReportAccessTest` |
 | Alta y edición de espacio | `Livewire\ManageSpaces` | name, description, location, noticeHours (+ opensAt, closesAt, managerId al crear) | `Livewire/ManageSpacesTest` "rejects invalid data…" |
-| Apertura y gestión de incidencia | `Livewire\ManageIncidents` | title, description (+ resourceId al abrir, status al gestionar) | `Livewire/ManageIncidentsTest` "rejects invalid data…" |
+| Apertura y gestión de incidencia | `Livewire\ManageIncidents` | title, description, uploads (+ resourceId al abrir, status al gestionar) | `Livewire/ManageIncidentsTest` "rejects invalid data…" |
 | Calendario de reservas | `Livewire\BookingCalendar` | resourceId, day, selectionStart, selectionEnd | `Livewire/BookingCalendarTest` "each invalid field shows its message…" |
 | Filtros de mis reservas | `Livewire\MyBookings` | from, to, status | `MyBookingsTest` (validación de filtros) |
 

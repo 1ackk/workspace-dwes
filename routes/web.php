@@ -6,6 +6,7 @@ use App\Http\Controllers\Accounting\InvoiceController as AccountingInvoiceContro
 use App\Http\Controllers\Admin\MaintenanceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\IncidentAttachmentController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LocaleController;
@@ -91,6 +92,9 @@ Route::middleware('auth')->group(function () {
 
     // Detalle de una incidencia: IncidentPolicy decide con Gate::authorize en el controlador
     Route::get('incidents/{incident}', [IncidentController::class, 'show'])->name('incidents.show');
+
+    // A8: un adjunto, con el mismo permiso que el detalle
+    Route::get('incidents/{incident}/attachments/{file}', IncidentAttachmentController::class)->name('incidents.attachment');
 });
 
 // Informes en PDF: el responsable, de sus espacios; el administrador, de todos. El contable saca el de
